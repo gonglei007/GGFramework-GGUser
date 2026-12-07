@@ -4,6 +4,44 @@
 调用方先通过渠道 SDK 获得 `LoginResult`，再把票据交给游戏服。渠道登录成功并不代表已登录游戏服。
 使用 `State` 判断会话能否发起受保护请求，使用 `UserId` 读取服务器确认的身份。
 
+## 登录和 401 恢复流程
+
+```mermaid
+sequenceDiagram
+    participant App as 应用
+    participant Session as GameServerSession
+    participant Server as 游戏服
+    Note over App: 已从渠道 SDK 取得登录票据
+    App->>Session: LoginAsync(ticket)
+    Session->>Server: POST /ggaccount/token
+    Server-->>Session: 2xx、玩家标识、访问与刷新 Token
+    Session-->>App: true，状态 SignedIn
+    App->>Session: PostAuthorizedAsync
+    Session->>Server: 携带访问 Token 请求业务接口
+    Server-->>Session: 401
+    Session->>Server: POST /ggaccount/refresh
+    alt 刷新成功且玩家标识一致
+        Server-->>Session: 新访问与刷新 Token
+        Session->>Server: 使用新访问 Token 重试一次
+        alt 重试返回 401
+            Server-->>Session: 401
+            Session-->>App: 清除凭据，状态 ReauthenticationRequired
+        else 重试返回其他状态码
+            Server-->>Session: 业务响应
+            Session-->>App: 返回业务响应，保持 SignedIn
+        end
+    else 刷新失败或玩家标识不一致
+        Server-->>Session: 刷新被拒绝或凭据无效
+        Session-->>App: 清除凭据，状态 ReauthenticationRequired
+    end
+    opt 需要重新认证
+        Note over App: 重新取得渠道票据
+        App->>Session: LoginAsync(newTicket)
+    end
+```
+
+图中从一次业务请求收到 401 展开。业务响应为其他状态码时会直接返回。进入 `ReauthenticationRequired` 后，由应用决定何时重新获取渠道票据。
+
 ## 接入 GGNetwork
 
 将 [GGNetworkGameServerTransport.cs](../Integrations/GGNetwork/GGNetworkGameServerTransport.cs) 放进同时引用
