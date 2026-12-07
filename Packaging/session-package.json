@@ -1,0 +1,10 @@
+{
+  "name": "com.gonglei.ggframework.gguser.session",
+  "version": "0.1.0-preview.1",
+  "displayName": "GGFramework GGUser hosted session",
+  "unity": "6000.3",
+  "description": "Instance-owned account lifecycle and operation cancellation; no authentication policy or simulated identity.",
+  "dependencies": {
+    "com.gonglei.ggframework.core": "0.4.0-preview.1"
+  }
+}

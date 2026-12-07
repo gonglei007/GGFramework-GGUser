@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using GGFramework.Core;
+using GGFramework.GGUser.Hosting;
 using SimpleJson;
 
 namespace GGFramework.GGUser
@@ -24,9 +25,10 @@ namespace GGFramework.GGUser
         private Action<JsonObject> loginCallback = null;
         private JsonObject loginResponse = null;
         private UserSystem.UserData userData = new UserSystem.UserData();
-        private StateMachine<States> fsm;
+        private SessionLifecycle<States> fsm;
         // P2 修复：保存 UserSystem.onEvent 订阅句柄，重复 Init 时先退订避免事件重放。
         private Action<UserSystem.States, UserSystem.Events, object> userSystemHandler = null;
+        private UserSystem subscribedUserSystem;
 
         public UserSystem UserSystem
         {
@@ -40,7 +42,7 @@ namespace GGFramework.GGUser
         {
             // 迁移到 Core 的零第三方依赖状态机：以 Configure 显式登记各状态的进入回调，
             // 取代 MonsterLove 基于反射的 <State>_Enter 约定绑定。
-            fsm = new StateMachine<States>();
+            fsm = new SessionLifecycle<States>();
             fsm.Configure(States.Init, onEnter: Init_Enter);
             fsm.Configure(States.Authing, onEnter: Authing_Enter);
             fsm.Configure(States.Logining, onEnter: Logining_Enter);
@@ -65,7 +67,7 @@ namespace GGFramework.GGUser
             // 先退订旧句柄（如有），避免重复 Init 时同一事件被多个 lambda 处理。
             if (userSystemHandler != null)
             {
-                UserSystem.Instance.onEvent -= userSystemHandler;
+                if(subscribedUserSystem)subscribedUserSystem.onEvent -= userSystemHandler;
                 userSystemHandler = null;
             }
             userSystemHandler = (UserSystem.States state, UserSystem.Events @event, object param) =>
@@ -99,7 +101,14 @@ namespace GGFramework.GGUser
                         break;
                 }
             };
-            UserSystem.Instance.onEvent += userSystemHandler;
+            subscribedUserSystem=UserSystem.Instance;
+            subscribedUserSystem.onEvent += userSystemHandler;
+        }
+        public new void OnDestroy()
+        {
+            if(subscribedUserSystem&&userSystemHandler!=null)subscribedUserSystem.onEvent-=userSystemHandler;
+            userSystemHandler=null;subscribedUserSystem=null;fsm?.Dispose();
+            base.OnDestroy();
         }
         public void Login(int serverID, Action<JsonObject> callback)
         {

@@ -1,0 +1,9 @@
+{
+  "name": "GGFramework.GGUser.Hosting",
+  "rootNamespace": "GGFramework.GGUser.Hosting",
+  "references": [
+    "GGFramework.Core.Runtime"
+  ],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

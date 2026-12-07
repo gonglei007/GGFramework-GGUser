@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using UnityEngine;
 //using LuaInterface;
 using GGFramework.Core;
+using GGFramework.GGUser.Hosting;
 using SimpleJson;
 
 namespace GGFramework.GGUser
@@ -108,7 +109,7 @@ namespace GGFramework.GGUser
         //public LuaFunction onEventX;
         private static string PersistentDataPath { get { return Application.persistentDataPath; } }
 
-        private StateMachine<States> fsm;
+        private SessionLifecycle<States> fsm;
         private Dictionary<States, Event> stateEvents = new Dictionary<States, Event>();
         //private Action loginCallback = null;
         private bool readyLogin = false;
@@ -171,7 +172,7 @@ namespace GGFramework.GGUser
         {
             // 迁移到 Core 的零第三方依赖状态机：以 Configure 显式登记各状态的
             // 进入/退出/更新回调，取代 MonsterLove 基于反射的 <State>_Enter/_Exit/_Update 约定绑定。
-            fsm = new StateMachine<States>();
+            fsm = new SessionLifecycle<States>();
             fsm.Configure(States.None, onUpdate: None_Update);
             fsm.Configure(States.SDKIniting, onEnter: SDKIniting_Enter, onExit: SDKIniting_Exit, onUpdate: SDKIniting_Update);
             fsm.Configure(States.SDKInited, onEnter: SDKInited_Enter, onExit: SDKInited_Exit, onUpdate: SDKInited_Update);
@@ -189,6 +190,14 @@ namespace GGFramework.GGUser
                 }
             };
             sdk = SDKFactory.CreateSDK(SDKFactory.SDKTarget.NativeSDK);
+        }
+
+        public new void OnDestroy()
+        {
+            fsm?.Dispose();
+            if(sdk is NativeSDK native)NativeLuaBridge.onNativeCallUnity-=native.HandleSDKCallback;
+            onEvent=null;
+            base.OnDestroy();
         }
 
         // Start is called before the first frame update
@@ -382,7 +391,7 @@ namespace GGFramework.GGUser
         IEnumerator DelayChangeState(States iState, float iDelay)
         {
             yield return new WaitForSeconds(iDelay);
-            fsm.ChangeState(iState);
+            if(!fsm.IsDisposed)fsm.ChangeState(iState);
         }
 
         //------------------ 状态机处理 --------------------
