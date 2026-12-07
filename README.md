@@ -162,7 +162,7 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 
 ## TODO-List
 
-* 完善 Login 环节的「游戏服认证 / 登录」对接（当前为预留位，可与 GGNetwork 组合）。未接入游戏服时，`Login` 会直接推进到已登录并触发回调，此时回调参数 `loginResponse` 为 `null`
+* 游戏服认证已提供独立的 `GameServerSession`，可通过适配器接入 GGNetwork，支持登录、401 自动刷新、重新登录和登出。旧 `UserManager.Login` 继续处理原有 SDK 登录回调。参见 [游戏服认证与会话](documents/game-server-session.md)。
 * 一键对接说明 / 更多 Demo 场景（当前 `Demo.unity` 已以 uGUI 演示聚合平台全链路）
 * 聚合平台（MVP 已落地客户端骨架）：待补真实渠道适配器（`AppleStoreChannel` / `GooglePlayChannel` / `CustomChannel` / `Legacy`）、自建服务端网关本体，以及与 `UserManager` 游戏服认证 TODO 的对接
 
