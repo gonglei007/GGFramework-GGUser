@@ -17,7 +17,7 @@
 - [7. 登录流程](#7-登录流程)
 - [8. 支付流程](#8-支付流程)
 - [9. 事件订阅与事件枚举](#9-事件订阅与事件枚举)
-- [10. 平台桥接 NativeLuaBridge](#10-平台桥接-nativelualridge)
+- [10. 平台桥接 NativeLuaBridge](#10-平台桥接-nativeluabridge)
 - [11. 适配器 UIAdaptor / LogAdaptor](#11-适配器-uiadaptor--logadaptor)
 - [12. 编辑器模拟模式 SIMULATION_MODE_SDK](#12-编辑器模拟模式-simulation_mode_sdk)
 - [13. 平台宏](#13-平台宏)
@@ -223,12 +223,12 @@ public enum States
 | 方法 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `Init` | `string channel = null` | `void` | **入口**：调用 `UserSystem.Instance.Init(channel)` 并订阅 `onEvent` 处理登录 / 支付 / 登出等事件 |
-| `Login` | `int serverID, Action<JsonObject> callback` | `void` | 发起登录；未登录 SDK 时先登录 SDK，成功后走游戏服阶段，最终回调 `callback(loginResponse)` |
+| `Login` | `int serverID, Action<JsonObject> callback` | `void` | 发起旧版登录流程。需要时先登录渠道 SDK，随后触发原有回调。 |
 | `Pay` | `Order order` | `void` | 调用 `UserSystem.Instance.SDKPay(order, userData)` 发起支付 |
 | `SubmitData` | `UserSystem.UserData.Type type` | `void` | 设置角色数据类型并调用 `SDK.SubmitData(json)` 上报角色数据 |
 | `GetUserData` | — | `UserSystem.UserData` | 返回内部维护的 UserData 实例 |
 
-> **注意** `Login` 中游戏服「认证 / 登录」环节（`Authing` / `Logining`）在源码中为**预留注释位**（TODO，建议配合 GGNetwork 实现自己的游戏服验证）。当前 demo 链路通过 `UserSystem` 事件把登录成功结果转发给回调。
+> 旧 `UserManager.Login` 中的 `Authing` / `Logining` 为宿主预留阶段。独立游戏服认证应在获得渠道票据后使用 [GameServerSession](game-server-session.md)，由其管理登录、刷新、重新认证和登出。
 
 ### 4.4 Init 内置事件处理
 

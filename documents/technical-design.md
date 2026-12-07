@@ -84,7 +84,7 @@ GGUser 要解决的核心问题是：**将「各渠道 SDK 的差异」与「游
 - 单例，业务层首选入口。
 - `Init(channel)` 内部调用 `UserSystem.Init` 并订阅 `onEvent`，集中处理登录失败弹窗、支付结果等。
 - `Login(serverID, callback)`：SDK 未登录时先登录 SDK；SDK 登录成功事件到达后推进自身状态机 `Init → Authing → Logining → Logined`，最终触发 `callback(loginResponse)`。
-- **游戏服认证 / 登录（`Authing` / `Logining`）为预留位**：未接入游戏服时直接推进到下一状态，此时 `loginResponse` 为 `null`。接入时应在此处对接自己的网络层（建议配合 GGNetwork）。
+- 旧 `UserManager` 的 `Authing` / `Logining` 是宿主预留阶段，默认会推进状态并返回空的 `loginResponse`。独立游戏服会话由 [GameServerSession](game-server-session.md) 管理，可通过 GGNetwork 适配器接入。
 
 ### 4.3 ISDK / SDKFactory
 

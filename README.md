@@ -18,6 +18,13 @@ Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平
 
 ## 快速开始
 
+| 目标 | 接入入口 | 第一个可观察结果 |
+| --- | --- | --- |
+| 渠道 SDK 登录、支付与回调 | [SDK 快速接入](documents/quickstart.md) | 模拟 SDK 广播登录成功事件，随后可体验支付回调。 |
+| 游戏服认证、Token 刷新与登出 | [GameServerSession 接入](documents/game-server-session.md) · [本机回环体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/game-server-auth-showcase.md) | 渠道票据换取游戏服会话，`State` 进入 `SignedIn` 后可发起受保护请求。 |
+
+### 运行模块示例
+
 在准备存放代码的目录运行：
 
 ```powershell
@@ -137,7 +144,8 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 
 ## 文档
 
-* [如何快速接入?](documents/quickstart.md)
+* [渠道 SDK 快速接入](documents/quickstart.md)
+* [游戏服认证与会话](documents/game-server-session.md)
 * [技术手册](documents/manual.md)
 * [技术设计文档](documents/technical-design.md)（架构 / 登录 / 支付 / 状态机图）
 * [聚合平台设计文档](documents/aggregation-platform-design.md)（自建聚合层：AppStore / GooglePlay / 自定义渠道统一接入）
@@ -162,9 +170,8 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 
 ## TODO-List
 
-* 游戏服认证已提供独立的 `GameServerSession`，可通过适配器接入 GGNetwork，支持登录、401 自动刷新、重新登录和登出。旧 `UserManager.Login` 继续处理原有 SDK 登录回调。参见 [游戏服认证与会话](documents/game-server-session.md)。
 * 一键对接说明 / 更多 Demo 场景（当前 `Demo.unity` 已以 uGUI 演示聚合平台全链路）
-* 聚合平台（MVP 已落地客户端骨架）：待补真实渠道适配器（`AppleStoreChannel` / `GooglePlayChannel` / `CustomChannel` / `Legacy`）、自建服务端网关本体，以及与 `UserManager` 游戏服认证 TODO 的对接
+* 聚合平台（已有客户端骨架）：补齐真实渠道适配器（`AppleStoreChannel` / `GooglePlayChannel` / `CustomChannel` / `Legacy`）及自建服务端网关。独立游戏服会话按上方指南接入。
 
 ## 更多资料
 

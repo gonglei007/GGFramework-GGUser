@@ -2,7 +2,7 @@
 
 > 目标：从把代码复制进工程开始，到完成「SDK 初始化 → 登录 → 支付 → 事件订阅」的最少可运行链路。
 >
-> 本文所有示例代码均来自框架真实源码 API，可在 **Unity 6000.3.13f1** 编辑器下直接运行（默认走模拟 SDK）。
+> 在 **Unity 6000.3.13f1** 编辑器中按下文配置模拟 SDK，即可查看渠道登录和支付回调。需要真实游戏服认证时，转到 [GameServerSession 接入](game-server-session.md)，以会话状态 `SignedIn` 作为发起受保护请求的条件。
 
 ---
 
@@ -214,7 +214,7 @@ public class QuickStartDemo : MonoBehaviour
         // 3. 登录（编辑器下会模拟成功）
         UserManager.Instance.Login(1001, (SimpleJson.JsonObject response) =>
         {
-            Debug.Log("游戏服阶段完成，可进入游戏。UID=" + UserSystem.Instance.UserInfo.uid);
+            Debug.Log("渠道 SDK 登录完成。UID=" + UserSystem.Instance.UserInfo.uid);
         });
     }
 
@@ -266,4 +266,4 @@ public class QuickStartDemo : MonoBehaviour
 
 ## 下一步
 
-功能细节、完整 API 参考、多渠道接入方式与编辑器模拟模式说明，请阅读 **[manual.md](./manual.md)（使用手册）**。
+渠道 API、事件与模拟模式见[使用手册](manual.md)。如需验证登录、401 自动刷新、刷新失败后重新登录和登出，可运行 [Demo 的本机游戏服](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/game-server-auth-showcase.md)。

@@ -22,7 +22,7 @@
 - [10. 账号体系（登录聚合）](#10-账号体系登录聚合)
 - [11. 与现有框架的演进关系](#11-与现有框架的演进关系)
 - [12. 关键工程问题](#12-关键工程问题)
-- [13. 目录结构建议](#13-目录结构建议)
+- [13. 目录结构（实际落地）](#13-目录结构实际落地)
 - [14. 落地路线图](#14-落地路线图)
 - [15. 图表源文件与维护](#15-图表源文件与维护)
 
@@ -261,7 +261,7 @@ public class PurchaseResult                      // 购买结果（送网关校�
 - 登录流程：渠道登录拿到渠道凭证 → 送网关换取**平台 token** → 后续支付 / 上报都带平台 token。
 - 支持游客登录、账号绑定 / 迁移（换设备、Apple→Guest 合并）。
 
-这正好落在现有 [`UserManager`](../GGUser/Assets/Scripts/GGUser/User/UserManager.cs) 中**仍为 TODO 占位的游戏服认证状态机**（`Authing → Logining`）上——实现为「渠道登录 → 网关换平台 token」即可，不必推翻现有状态机结构（参见 [technical-design.md 第 7 节](./technical-design.md) 的状态机行为约束）。
+渠道登录后，由宿主把渠道票据交给 [GameServerSession](game-server-session.md) 换取游戏服会话。旧 [`UserManager`](../GGUser/Assets/Scripts/GGUser/User/UserManager.cs) 的 `Authing → Logining` 阶段保留给原有宿主流程。
 
 ---
 
@@ -331,7 +331,7 @@ GGUser/
 1. **能力接口 + 归一化模型**：定义 `ILoginChannel`/`IPayChannel`、`PayRequest`/`StoreProduct`/`PurchaseResult`（不动现有登录/渠道支付）。
 2. **注册中心 + 路由**：落地 `ChannelRegistry` + `ChannelRouter` + `SimulationChannel`，编辑器跑通「查询→购买→校验→发货→finish」。
 3. **门面收口**：`GGPlatform` 统一现有 `UserSystem`/`UserManager` 对外 API，扩展 `onEvent` 支付事件。
-4. **网关协议**：设计并对接自建服务端网关（校验 + 发货 + 补单），补上 `UserManager` 的游戏服 TODO。
+4. **网关协议**：对接自建服务端网关，完成校验、发货和补单。游戏服会话协议见 [GameServerSession](game-server-session.md)。
 5. **渠道实现**：逐个接 Apple / Google / 自定义适配器（路线 A：Unity IAP；路线 B：原生 + `NativeLuaBridge`）。
 6. **平台化能力**：账号体系、配置下发、对账 / 风控 / 退款、订阅商品。
 
@@ -352,7 +352,7 @@ GGUser/
 | 模拟渠道 | `Channels/Impl/SimulationChannel.cs` | ✅ 编辑器跑通全链路 |
 | 门面 | `Platform/GGPlatform.cs` | ✅ `Login`/`Pay`/`ProcessUnfinished`/`Restore` |
 
-**尚未落地**：真实渠道适配器（Apple/Google/Custom/Legacy）、自建服务端网关本体（`GGGatewayClient` 仅客户端协议，`onPost` 未注入时返回模拟结果）、与 `UserManager` 游戏服认证 TODO 的对接。
+**后续工作**包括真实渠道适配器（Apple/Google/Custom/Legacy）和自建服务端网关。`GGGatewayClient` 提供客户端协议，`onPost` 未注入时返回模拟结果。
 
 ### 14.2 用法示例
 
