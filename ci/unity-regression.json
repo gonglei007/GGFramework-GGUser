@@ -8,7 +8,7 @@
       "name": "user-editmode",
       "kind": "nunit",
       "platform": "EditMode",
-      "minimum": 90,
+      "minimum": 97,
       "graphics": false
     },
     {

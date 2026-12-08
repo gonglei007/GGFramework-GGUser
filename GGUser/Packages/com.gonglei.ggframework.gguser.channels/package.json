@@ -1,0 +1,8 @@
+{
+  "name": "com.gonglei.ggframework.gguser.channels",
+  "version": "0.1.0-preview.1",
+  "displayName": "GGUser Channel SDK Lifecycle",
+  "description": "Instance-scoped initialization, login, logout and payment events for a host-provided channel SDK.",
+  "unity": "6000.3",
+  "dependencies": { "com.gonglei.ggframework.core": "0.2.0" }
+}

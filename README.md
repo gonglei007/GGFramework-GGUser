@@ -18,6 +18,8 @@ Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平
 
 ## 实例会话生命周期预览
 
+渠道 SDK 可以通过 **GGUser Channel SDK Lifecycle 0.1.0-preview.1** 独立接入。宿主提供渠道适配器，以会话实例管理初始化、登录、登出和支付事件。 [安装与接入说明](GGUser/Packages/com.gonglei.ggframework.gguser.channels/README.md)
+
 宿主需要保留自身账号契约时，可使用 [Hosting 会话生命周期](Packaging/README-session.md)。`SessionLifecycle<TState>` 与 `SessionOperation` 管理状态、操作归属、取消及释放，旧 `UserSystem`／`UserManager` 也共用该状态生命周期。完成操作不等于服务器身份已验证，框架不自动开放存档权限。
 
 [独立导出](Packaging/export-session.mjs)只包含托管生命周期；默认模拟渠道、原生桥接和支付不随包导入。该未发布预览包依赖 Core 0.4.0-preview.1，原完整工程仍保持 Core 0.2.0；应分别固定归档和验证宿主／平台。

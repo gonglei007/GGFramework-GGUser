@@ -1,0 +1,7 @@
+{
+  "name": "GGFramework.GGUser.Channels",
+  "rootNamespace": "GGFramework.GGUser.Channels",
+  "references": ["GGFramework.Core.Runtime"],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

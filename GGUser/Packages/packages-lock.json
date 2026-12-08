@@ -33,6 +33,14 @@
         "com.gonglei.ggframework.ggnetwork.transport": "0.1.0-preview.3"
       }
     },
+    "com.gonglei.ggframework.gguser.channels": {
+      "version": "file:com.gonglei.ggframework.gguser.channels",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.gonglei.ggframework.core": "0.2.0"
+      }
+    },
     "com.unity.2d.animation": {
       "version": "13.0.4",
       "depth": 1,

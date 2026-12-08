@@ -4,6 +4,7 @@
     "references": [
         "GGFramework.GGUser",
         "GGFramework.GGUser.Auth",
+        "GGFramework.GGUser.Channels",
         "GGFramework.Core.Runtime",
         "SimpleJson",
         "UnityEngine.TestRunner",
