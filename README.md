@@ -12,7 +12,7 @@ Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平
 
 ## 模块关系
 
-本工程通过 UPM 固定使用 **Core v0.2.0**，状态机也来自 Core。界面与日志通过适配器注入，聚合平台网关由宿主提供传输实现，可组合 GGNetwork / GGUI 或自有实现。Demo 的用户系统源码副本与本模块独立维护。
+本工程通过 UPM 固定使用 **Core v0.2.0**，状态机也来自 Core。界面与日志通过适配器注入，聚合平台网关由宿主提供传输实现，可组合 GGNetwork / GGUI 或自有实现。Demo 大厅使用 Channel SDK Lifecycle、Game Server Auth 和 GGNetwork 适配包，旧业务场景继续使用兼容源码。
 
 完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。
 
@@ -28,8 +28,10 @@ Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平
 
 | 目标 | 接入入口 | 第一个可观察结果 |
 | --- | --- | --- |
-| 渠道 SDK 登录、支付与回调 | [SDK 快速接入](documents/quickstart.md) | 模拟 SDK 广播登录成功事件，随后可体验支付回调。 |
+| 渠道 SDK 登录、支付与回调 | [ChannelSdkSession UPM 接入](GGUser/Packages/com.gonglei.ggframework.gguser.channels/README.md) | 模拟 SDK 广播登录成功事件，随后可体验支付回调。 |
 | 游戏服认证、Token 刷新与登出 | [GameServerSession 接入](documents/game-server-session.md) · [本机回环体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/game-server-auth-showcase.md) | 渠道票据换取游戏服会话，`State` 进入 `SignedIn` 后可发起受保护请求。 |
+
+| 原生桥接与旧完整工程 | [UserSystem / ISDK 接入](documents/quickstart.md) | 使用旧模拟渠道观察初始化、登录和支付事件。 |
 
 ### 运行模块示例
 
@@ -52,7 +54,9 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 
 ### 架构示意
 
-![GGUser 架构分层](documents/diagrams/architecture.svg)
+先看 [渠道 SDK 与游戏服认证的关系图](documents/game-server-session.md#渠道-sdk-与游戏服认证边界)。下图保留完整工程的旧渠道架构。
+
+![GGUser 旧渠道系统架构分层](documents/diagrams/architecture.svg)
 
 > 图表以 **draw.io** 维护，源文件见 [`documents/diagrams/architecture.drawio`](documents/diagrams/architecture.drawio)。
 > 登录 / 支付时序图与状态机图见 **[技术设计文档](documents/technical-design.md)**。

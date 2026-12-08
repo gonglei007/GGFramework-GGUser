@@ -1,4 +1,6 @@
-# GGUser 快速接入指南
+# GGUser 完整工程快速接入指南
+
+使用独立包接入新项目时，从 [ChannelSdkSession 安装](../GGUser/Packages/com.gonglei.ggframework.gguser.channels/README.md) 开始。下文用于使用 `UserSystem`、`ISDK` 和原生桥接的完整工程。
 
 > 目标：从把代码复制进工程开始，到完成「SDK 初始化 → 登录 → 支付 → 事件订阅」的最少可运行链路。
 >

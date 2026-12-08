@@ -4,6 +4,23 @@
 调用方先通过渠道 SDK 获得 `LoginResult`，再把票据交给游戏服。渠道登录成功并不代表已登录游戏服。
 使用 `State` 判断会话能否发起受保护请求，使用 `UserId` 读取服务器确认的身份。
 
+## 渠道 SDK 与游戏服认证边界
+
+```mermaid
+flowchart LR
+    Channel["ChannelSdkSession · 驱动 SDK 登录"]
+    Host["宿主 · 取得渠道票据并建立会话"]
+    Session["GameServerSession · 管理访问与刷新 Token"]
+    Adapter["GGNetwork 适配器 · RawHttpClient"]
+    Server["游戏服 · 校验票据、签发与轮换 Token"]
+    Channel -->|"渠道登录结果"| Host
+    Host -->|"提交渠道票据"| Session
+    Session -->|"认证与受保护请求"| Adapter
+    Adapter <-->|"HTTP 状态与响应"| Server
+```
+
+宿主可以使用任意渠道适配器提供票据。渠道登录后的支付生命周期留在 `ChannelSdkSession`，受保护的游戏服请求由 `GameServerSession` 管理。
+
 ## 登录和 401 恢复流程
 
 ```mermaid

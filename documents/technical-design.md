@@ -1,6 +1,6 @@
 # GGUser 技术设计文档
 
-> 面向游戏客户端的**用户 / 登录 / 支付 SDK 管理框架**。命名空间 `GGFramework.GGUser`，Unity 版本 **2021.3.4f1c1**。
+> 面向游戏客户端的**用户 / 登录 / 支付 SDK 管理框架**。命名空间 `GGFramework.GGUser`，早期设计基于 Unity **2021.3.4f1c1**。完整工程现用 Unity **6000.3.13f1**；当前独立包入口见[快速开始](../README.md#快速开始)。本页图表描述旧 `UserSystem` 和原生桥接。
 >
 > 本文依据仓库真实源码编写，配套 draw.io 图表位于 [`documents/diagrams/`](./diagrams/)，其中 `.drawio` 为可编辑源文件，`.svg` 为渲染视图。
 >
