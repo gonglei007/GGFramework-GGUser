@@ -122,15 +122,4 @@ namespace GGFramework.GGUser
         public string message;
     }
 
-    /// <summary>登录结果。</summary>
-    public class LoginResult
-    {
-        public bool success;
-        public string channel;
-        public string channelUid;                       // 渠道账号ID
-        public string channelToken;                     // 渠道凭证（送网关换平台 token）
-        public string platformUid;                      // 平台账号（网关返回后填充）
-        public string platformToken;
-        public string message;
-    }
 }

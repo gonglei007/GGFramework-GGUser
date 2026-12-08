@@ -18,8 +18,13 @@ namespace GGFramework.GGUser.Tests
 
             public Task<GameServerHttpResponse> PostAsync(Uri uri, string json, string bearerToken, CancellationToken token)
             {
-                Requests.Add((uri.AbsolutePath, json, bearerToken));
-                return Replies.Dequeue()();
+                Func<Task<GameServerHttpResponse>> reply;
+                lock (Requests)
+                {
+                    Requests.Add((uri.AbsolutePath, json, bearerToken));
+                    reply = Replies.Dequeue();
+                }
+                return reply();
             }
 
             public void Reply(int status, string body = "{}") =>
@@ -64,6 +69,8 @@ namespace GGFramework.GGUser.Tests
         [TestCase(401, "{}")]
         [TestCase(200, "{\"platformUid\":\"other\",\"platformToken\":\"a\",\"refreshToken\":\"b\"}")]
         [TestCase(200, "{\"platformUid\":\"player\"}")]
+        [TestCase(200, "{\"platformUid\":123,\"platformToken\":\"token\",\"refreshToken\":\"refresh\"}")]
+        [TestCase(200, "{malformed")]
         public async Task FailedRefreshClearsCredentialsAndAllowsFreshLogin(int status, string body)
         {
             var transport = new Transport();
@@ -107,18 +114,22 @@ namespace GGFramework.GGUser.Tests
             using var session = Session(transport);
             transport.Reply(200, Tokens("old", "first"));
             await session.LoginAsync(Ticket());
-            var refresh = new TaskCompletionSource<GameServerHttpResponse>();
+            var refresh = new TaskCompletionSource<GameServerHttpResponse>(TaskCreationOptions.RunContinuationsAsynchronously);
             transport.Reply(401);
             transport.Replies.Enqueue(() => refresh.Task);
+            transport.Reply(401);
             transport.Reply(200);
             transport.Reply(200);
             var first = session.PostAuthorizedAsync("/one", "{}");
             var second = session.PostAuthorizedAsync("/two", "{}");
-            Assert.That(transport.Requests, Has.Count.EqualTo(3));
+            Assert.That(transport.Requests, Has.Count.EqualTo(4));
+            Assert.That(transport.Requests[3], Is.EqualTo(("/two", "{}", "old")));
             refresh.SetResult(new GameServerHttpResponse(200, Tokens("new", "next")));
-            await Task.WhenAll(first, second);
-            Assert.That(transport.Requests[3].bearer, Is.EqualTo("new"));
-            Assert.That(transport.Requests[4], Is.EqualTo(("/two", "{}", "new")));
+            var replies = await Task.WhenAll(first, second);
+            Assert.That(replies[0].IsSuccess && replies[1].IsSuccess, Is.True);
+            Assert.That(transport.Requests.FindAll(request => request.path == "/ggaccount/refresh"), Has.Count.EqualTo(1));
+            CollectionAssert.AreEquivalent(new[] { ("/one", "{}", "new"), ("/two", "{}", "new") },
+                transport.Requests.GetRange(4, 2));
         }
 
         [Test]
@@ -136,10 +147,10 @@ namespace GGFramework.GGUser.Tests
             var logout = session.LogoutAsync();
             Assert.That(session.State, Is.EqualTo(GameServerSessionState.SignedOut));
             Assert.That(session.UserId, Is.Null);
+            Assert.That(await logout, Is.False, "Logout completes while the previous refresh response is still held.");
             refresh.SetResult(new GameServerHttpResponse(200, Tokens("late", "late-refresh")));
             try { await pending; Assert.Fail("A late success restored an invalidated session."); }
             catch (OperationCanceledException) { }
-            Assert.That(await logout, Is.False);
             Assert.That(transport.Requests[3].path, Is.EqualTo("/ggaccount/logout"));
             Assert.That(session.State, Is.EqualTo(GameServerSessionState.SignedOut));
         }

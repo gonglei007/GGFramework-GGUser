@@ -7,6 +7,32 @@
       "dependencies": {},
       "hash": "439f5fae6a00dad4f2e8d765a0c5a22ab4a36cd7"
     },
+    "com.gonglei.ggframework.ggnetwork.transport": {
+      "version": "https://github.com/gonglei007/GGFramework-GGNetwork.git?path=/Transport#6cffb548ece7068e66fe8e3b187971e7eed7c65c",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.modules.unitywebrequest": "1.0.0"
+      },
+      "hash": "6cffb548ece7068e66fe8e3b187971e7eed7c65c"
+    },
+    "com.gonglei.ggframework.gguser.auth": {
+      "version": "file:com.gonglei.ggframework.gguser.auth",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.2.2"
+      }
+    },
+    "com.gonglei.ggframework.gguser.auth.ggnetwork": {
+      "version": "file:com.gonglei.ggframework.gguser.auth.ggnetwork",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.gonglei.ggframework.gguser.auth": "0.1.0-preview.1",
+        "com.gonglei.ggframework.ggnetwork.transport": "0.1.0-preview.3"
+      }
+    },
     "com.unity.2d.animation": {
       "version": "13.0.4",
       "depth": 1,
@@ -195,6 +221,13 @@
     "com.unity.nuget.mono-cecil": {
       "version": "1.11.6",
       "depth": 3,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.nuget.newtonsoft-json": {
+      "version": "3.2.2",
+      "depth": 1,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"

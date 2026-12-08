@@ -3,6 +3,8 @@
     "rootNamespace": "GGFramework.GGUser.Tests",
     "references": [
         "GGFramework.GGUser",
+        "GGFramework.GGUser.Auth",
+        "GGFramework.GGUser.Auth.GGNetwork",
         "GGFramework.Core.Runtime",
         "SimpleJson",
         "UnityEngine.TestRunner",

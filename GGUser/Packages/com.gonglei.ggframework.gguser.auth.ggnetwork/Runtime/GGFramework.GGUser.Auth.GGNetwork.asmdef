@@ -1,0 +1,6 @@
+{
+  "name": "GGFramework.GGUser.Auth.GGNetwork",
+  "rootNamespace": "GGFramework.GGUser.Auth",
+  "references": ["GGFramework.GGUser.Auth", "GGFramework.GGNetwork.Runtime"],
+  "autoReferenced": true
+}

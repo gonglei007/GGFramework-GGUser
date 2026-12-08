@@ -8,14 +8,14 @@
       "name": "user-editmode",
       "kind": "nunit",
       "platform": "EditMode",
-      "minimum": 71,
+      "minimum": 90,
       "graphics": false
     },
     {
       "name": "user-playmode",
       "kind": "nunit",
       "platform": "PlayMode",
-      "minimum": 11,
+      "minimum": 14,
       "graphics": true
     }
   ]

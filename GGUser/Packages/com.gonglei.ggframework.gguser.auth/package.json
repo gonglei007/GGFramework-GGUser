@@ -1,0 +1,8 @@
+{
+  "name": "com.gonglei.ggframework.gguser.auth",
+  "version": "0.1.0-preview.1",
+  "displayName": "GGUser Game Server Auth",
+  "description": "Game-server login, token rotation and logout over a host-provided transport.",
+  "unity": "6000.3",
+  "dependencies": { "com.unity.nuget.newtonsoft-json": "3.2.2" }
+}

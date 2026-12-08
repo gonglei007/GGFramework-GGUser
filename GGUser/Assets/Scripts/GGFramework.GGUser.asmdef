@@ -3,6 +3,7 @@
     "rootNamespace": "GGFramework.GGUser",
     "references": [
         "GGFramework.Core.Runtime",
+        "GGFramework.GGUser.Auth",
         "SimpleJson",
         "UnityEngine.UI"
     ],

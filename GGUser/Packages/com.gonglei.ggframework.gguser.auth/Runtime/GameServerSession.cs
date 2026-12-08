@@ -1,7 +1,9 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SimpleJson;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace GGFramework.GGUser.Auth
 {
@@ -38,6 +40,7 @@ namespace GGFramework.GGUser.Auth
             public string UserId;
             public string Access;
             public string Refresh;
+            public readonly SemaphoreSlim RefreshGate = new SemaphoreSlim(1);
         }
 
         private readonly IGameServerTransport transport;
@@ -77,12 +80,12 @@ namespace GGFramework.GGUser.Auth
             if (!ticket.success || string.IsNullOrWhiteSpace(ticket.channel) ||
                 string.IsNullOrWhiteSpace(ticket.channelUid) || string.IsNullOrWhiteSpace(ticket.channelToken))
                 throw new ArgumentException("A successful channel login with a channel, user and ticket is required.", nameof(ticket));
-            string payload = new JsonObject
+            string payload = new JObject
             {
                 ["channel"] = ticket.channel,
                 ["channelUid"] = ticket.channelUid,
                 ["channelToken"] = ticket.channelToken
-            }.ToString();
+            }.ToString(Formatting.None);
 
             return RunAsync(async (token, epoch) =>
             {
@@ -110,14 +113,16 @@ namespace GGFramework.GGUser.Auth
                 Credentials next = await Refresh(current, token, epoch).ConfigureAwait(false);
                 if (next == null) return response;
                 response = await Post(target, json, next.Access, token).ConfigureAwait(false);
-                if (response.StatusCode == 401) RequireLogin(token, epoch);
+                if (response.StatusCode == 401) ReplaceCredentials(next, null, token, epoch);
                 return response;
-            }, cancellationToken);
+            }, cancellationToken, parallel: true);
         }
 
         /// <summary>Rotate the credentials explicitly, for example before resuming gameplay.</summary>
         public Task<bool> RefreshAsync(CancellationToken cancellationToken = default) =>
-            RunAsync(async (token, epoch) => await Refresh(GetCredentials(token, epoch), token, epoch).ConfigureAwait(false) != null, cancellationToken);
+            RunAsync(async (token, epoch) =>
+                await Refresh(GetCredentials(token, epoch), token, epoch).ConfigureAwait(false) != null,
+                cancellationToken, parallel: true);
 
         /// <summary>Clear the local session and cancel in-flight work immediately. True means the server confirmed revocation.</summary>
         public Task<bool> LogoutAsync(CancellationToken cancellationToken = default)
@@ -163,16 +168,19 @@ namespace GGFramework.GGUser.Auth
 
         private async Task<Credentials> Refresh(Credentials current, CancellationToken token, long epoch)
         {
+            await current.RefreshGate.WaitAsync(token).ConfigureAwait(false);
             try
             {
-                Credentials next = ReadCredentials(await Post(refreshUri, RefreshPayload(current), null, token).ConfigureAwait(false));
-                if (next == null || !string.Equals(next.UserId, current.UserId, StringComparison.Ordinal))
+                lock (gate)
                 {
-                    RequireLogin(token, epoch);
-                    return null;
+                    CheckOperation(token, epoch);
+                    // A concurrent 401 may already have refreshed this exact token.
+                    if (!ReferenceEquals(credentials, current)) return credentials;
                 }
-                SetCredentials(next, GameServerSessionState.SignedIn, token, epoch);
-                return next;
+
+                Credentials next = ReadCredentials(await Post(refreshUri, RefreshPayload(current), null, token).ConfigureAwait(false));
+                if (next != null && !string.Equals(next.UserId, current.UserId, StringComparison.Ordinal)) next = null;
+                return ReplaceCredentials(current, next, token, epoch);
             }
             catch
             {
@@ -185,6 +193,7 @@ namespace GGFramework.GGUser.Auth
                     }
                 throw;
             }
+            finally { current.RefreshGate.Release(); }
         }
 
         private async Task<GameServerHttpResponse> Post(Uri uri, string payload, string bearer, CancellationToken token)
@@ -195,7 +204,8 @@ namespace GGFramework.GGUser.Auth
             return response;
         }
 
-        private Task<T> RunAsync<T>(Func<CancellationToken, long, Task<T>> run, CancellationToken cancellationToken)
+        private Task<T> RunAsync<T>(Func<CancellationToken, long, Task<T>> run, CancellationToken cancellationToken,
+            bool parallel = false)
         {
             CancellationTokenSource linked;
             long epoch;
@@ -205,14 +215,15 @@ namespace GGFramework.GGUser.Auth
                 linked = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellationToken);
                 epoch = revision;
             }
-            return RunAsync(run, linked, epoch);
+            return RunAsync(run, linked, epoch, parallel);
         }
 
-        private async Task<T> RunAsync<T>(Func<CancellationToken, long, Task<T>> run, CancellationTokenSource linked, long epoch)
+        private async Task<T> RunAsync<T>(Func<CancellationToken, long, Task<T>> run, CancellationTokenSource linked,
+            long epoch, bool parallel = false)
         {
             using (linked)
             {
-                await serial.WaitAsync(linked.Token).ConfigureAwait(false);
+                if (!parallel) await serial.WaitAsync(linked.Token).ConfigureAwait(false);
                 try
                 {
                     lock (gate) CheckOperation(linked.Token, epoch);
@@ -220,7 +231,7 @@ namespace GGFramework.GGUser.Auth
                     lock (gate) CheckOperation(linked.Token, epoch);
                     return result;
                 }
-                finally { serial.Release(); }
+                finally { if (!parallel) serial.Release(); }
             }
         }
 
@@ -233,8 +244,19 @@ namespace GGFramework.GGUser.Auth
             }
         }
 
-        private void RequireLogin(CancellationToken token, long epoch) =>
-            SetCredentials(null, GameServerSessionState.ReauthenticationRequired, token, epoch);
+        private Credentials ReplaceCredentials(Credentials expected, Credentials next, CancellationToken token, long epoch)
+        {
+            lock (gate)
+            {
+                CheckOperation(token, epoch);
+                if (ReferenceEquals(credentials, expected))
+                {
+                    credentials = next;
+                    state = next == null ? GameServerSessionState.ReauthenticationRequired : GameServerSessionState.SignedIn;
+                }
+                return credentials;
+            }
+        }
 
         private void SetCredentials(Credentials next, GameServerSessionState nextState, CancellationToken token, long epoch)
         {
@@ -248,17 +270,24 @@ namespace GGFramework.GGUser.Auth
 
         private static Credentials ReadCredentials(GameServerHttpResponse response)
         {
-            if (!response.IsSuccess || string.IsNullOrEmpty(response.Body) ||
-                !SimpleJson.SimpleJson.TryDeserializeObject(response.Body, out var value) || !(value is JsonObject json))
-                return null;
-            string Field(string key) => json.TryGetValue(key, out var field) ? field as string : null;
+            if (!response.IsSuccess || string.IsNullOrEmpty(response.Body)) return null;
+            JObject json;
+            try
+            {
+                using var text = new StringReader(response.Body);
+                using var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
+                json = JObject.Load(reader);
+                if (reader.Read()) return null;
+            }
+            catch (JsonException) { return null; }
+            string Field(string key) => json[key]?.Type == JTokenType.String ? (string)json[key] : null;
             var next = new Credentials { UserId = Field("platformUid"), Access = Field("platformToken"), Refresh = Field("refreshToken") };
             return string.IsNullOrWhiteSpace(next.UserId) || string.IsNullOrWhiteSpace(next.Access) ||
                 string.IsNullOrWhiteSpace(next.Refresh) ? null : next;
         }
 
         private static string RefreshPayload(Credentials current) =>
-            new JsonObject { ["refreshToken"] = current.Refresh }.ToString();
+            new JObject { ["refreshToken"] = current.Refresh }.ToString(Formatting.None);
 
         private Uri Resolve(string path)
         {

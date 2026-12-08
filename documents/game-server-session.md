@@ -42,14 +42,9 @@ sequenceDiagram
 
 图中从一次业务请求收到 401 展开。业务响应为其他状态码时会直接返回。进入 `ReauthenticationRequired` 后，由应用决定何时重新获取渠道票据。
 
-## 接入 GGNetwork
+## 安装与接入 GGNetwork
 
-将 [GGNetworkGameServerTransport.cs](../Integrations/GGNetwork/GGNetworkGameServerTransport.cs) 放进同时引用
-`GGFramework.GGUser` 和 `GGFramework.GGNetwork` 的应用程序集。在 Unity 主线程、Play Mode 中创建适配器。
-该适配器通过 GGNetwork 的 `HttpRequestDriver` 启动 UnityWebRequest，并保留真实 HTTP 状态码。
-回环验证使用 [GGNetwork 04c4277](https://github.com/gonglei007/GGFramework-GGNetwork/commit/04c42778329d478e9b88865602e8e453eee75faf) 的驱动。
-GGUser 本身只依赖 `IGameServerTransport`。该接口的实现应遵守取消信号，
-不得为认证请求自动重试或把凭据转发给其他来源。附带的 GGNetwork 适配器关闭了重定向。
+在 Unity 6000.3 安装 [Game Server Auth 预览包](../GGUser/Packages/com.gonglei.ggframework.gguser.auth/README.md)。宿主可实现 `IGameServerTransport`，或按 [GGNetwork 适配包安装步骤](../GGUser/Packages/com.gonglei.ggframework.gguser.auth.ggnetwork/README.md) 使用 `RawHttpClient`。在 Unity 主线程创建适配器。它保留真实 HTTP 状态码，响应取消信号并关闭重定向。需要自定义传输时，同样应保留这些行为，由会话负责认证重试。
 
 ```csharp
 using System;
@@ -57,9 +52,9 @@ using System.Threading;
 using GGFramework.GGUser;
 using GGFramework.GGUser.Auth;
 
-// 在组件初始化时创建并持有，在组件退出时 Dispose。
-var session = new GameServerSession(
-    new Uri("https://game.example/"), new GGNetworkGameServerTransport());
+// 在组件退出时先释放 session，再释放 transport。
+var transport = new GGNetworkGameServerTransport();
+var session = new GameServerSession(new Uri("https://game.example/"), transport);
 
 // ticket 来自渠道 SDK，token 由宿主管理。
 async System.Threading.Tasks.Task LoadPlayerAsync(LoginResult ticket, CancellationToken token)
@@ -102,16 +97,11 @@ API 不暴露 Token，不将 Token 写入磁盘。使用 HTTPS，HTTP 只用于�
 不会因 403 或业务错误刷新。业务端应在产生写入等副作用前完成鉴权，
 以便会话可以安全地重发一次被拒绝的请求。
 
-同一会话内请求依次处理，后续请求使用已轮换的 Token。刷新失败、身份变更或重试仍收到
-401 会清空凭据，状态变为 `ReauthenticationRequired`。此时取得新渠道票据并再次调用
-`LoginAsync`。登出使排队和正在进行的会话操作失效，并尝试撤销服务器上已知的刷新 Token。
+同一会话可并发发送受保护请求。同一枚访问 Token 引发多个 401 时只刷新一次，每个请求使用轮换后的 Token 各重试一次。刷新失败、身份变更或当前 Token 的重试仍收到 401 会清空凭据，状态变为 `ReauthenticationRequired`。此时取得新渠道票据并再次调用 `LoginAsync`。登出立即使旧会话的操作失效，晚到的成功刷新也不能重新登录。服务器撤销使用本地已知的刷新 Token。
 若刷新与登出重叠且服务器已轮换凭据，或撤销请求本身失败，服务器撤销可能无法确认；
 应用可根据 `LogoutAsync` 的返回值或传输异常提示用户。`Dispose` 取消本地工作并清理内存，
 需要服务器撤销时应先等待 `LogoutAsync`。
 
 ## 验证
 
-GGUser EditMode 的 `GameServerSessionTests` 覆盖刷新、拒绝后重新登录、重复 401、
-并发请求及晚到响应。可选适配器的 [回环测试](../Integrations/GGNetwork/Tests/GGNetworkGameServerTransportTests.cs)
-可放进同时引用 GGUser、适配器及 Unity Test Runner 的 PlayMode 测试程序集。
-该用例发送真实 HTTP 请求，核对 401 被原样传回、重试切换 Bearer Token，以及登出请求送达。
+GGUser Edit Mode 的 `GameServerSessionTests` 覆盖刷新、拒绝后重新登录、重复 401、并发请求及晚到响应。[Play Mode 回环测试](../GGUser/Assets/Tests/PlayMode/GGNetworkGameServerTransportTests.cs) 使用真实 HTTP 请求，核对 401 被原样传回、重试切换 Bearer Token，以及登出请求送达。

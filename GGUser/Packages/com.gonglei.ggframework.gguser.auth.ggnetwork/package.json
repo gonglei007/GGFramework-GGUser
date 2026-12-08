@@ -1,0 +1,11 @@
+{
+  "name": "com.gonglei.ggframework.gguser.auth.ggnetwork",
+  "version": "0.1.0-preview.1",
+  "displayName": "GGUser Auth for GGNetwork",
+  "description": "Optional GGNetwork Raw HTTP adapter for game server authentication.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.gonglei.ggframework.gguser.auth": "0.1.0-preview.1",
+    "com.gonglei.ggframework.ggnetwork.transport": "0.1.0-preview.3"
+  }
+}

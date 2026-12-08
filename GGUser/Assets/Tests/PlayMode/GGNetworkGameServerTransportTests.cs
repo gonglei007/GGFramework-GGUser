@@ -20,7 +20,8 @@ namespace GGFramework.GGUser.Tests
         public IEnumerator LoopbackPreserves401RotatesBearerAndRevokesSession()
         {
             using var fixture = new Fixture();
-            using var session = new GameServerSession(fixture.Address, new GGNetworkGameServerTransport());
+            using var transport = new GGNetworkGameServerTransport();
+            using var session = new GameServerSession(fixture.Address, transport);
             var login = session.LoginAsync(new LoginResult
             {
                 success = true, channel = "demo", channelUid = "player", channelToken = "ticket"
