@@ -49,10 +49,10 @@ namespace GGFramework.GGUser
             fsm.Configure(States.Logined, onEnter: Logined_Enter);
             fsm.ChangeState(States.None);
         }
-        public bool HasLogined()
-        {
-            return fsm.Current == States.Logined;
-        }
+        /// <summary>Whether the legacy local login flow reached its final state.</summary>
+        public bool HasCompletedLegacyLogin() => fsm.Current == States.Logined;
+
+        public bool HasLogined() => HasCompletedLegacyLogin();
 
         public UserSystem.UserData GetUserData()
         {
@@ -76,7 +76,7 @@ namespace GGFramework.GGUser
                 switch (@event)
                 {
                     case UserSystem.Events.SDKLoginSuccess:
-                        Debug.LogWarning("是否已经登录:" + UserSystem.Instance.HasLogined().ToString());
+                        Debug.LogWarning("是否已经登录:" + UserSystem.Instance.HasChannelIdentity().ToString());
                         Debug.LogWarning("===>准备验证:" + (param != null ? param.ToString() : "null"));// + "-状态:" + fsm.current);
                         if (AutoEnterGame)
                         {
@@ -115,7 +115,7 @@ namespace GGFramework.GGUser
             this.serverID = serverID;
             loginCallback = callback;
             // 如果还没有登录SDK就先登录SDK
-            if (!UserSystem.Instance.HasLogined())
+            if (!UserSystem.Instance.HasChannelIdentity())
             {
                 UserSystem.Instance.Login();
             }

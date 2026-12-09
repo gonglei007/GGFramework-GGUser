@@ -93,9 +93,16 @@ namespace GGFramework.GGUser.Tests
             // P0 回归：NativeSDK.Login 模拟分支之前会因空 JsonObject 报 KeyNotFoundException。
             UserSystem us = UserSystem.Instance;
             us.Init("regression_channel");
+            var native = (NativeSDK)us.SDK;
+            var previous = us.UserInfo;
+            native.HandleSDKCallback("LoginSuccess", "{\"accountid\":\"unsolicited\",\"token\":\"unused\"}");
+            Assert.AreSame(previous, us.UserInfo, "Unsolicited native responses must not change channel identity.");
             Assert.DoesNotThrow(() => us.SDKLogin());
             yield return null;
             Assert.IsNotNull(us.UserInfo, "编辑器模拟登录应回填 UserInfo");
+            var identity = us.UserInfo;
+            native.HandleSDKCallback("LoginSuccess", "{\"accountid\":\"duplicate\",\"token\":\"unused\"}");
+            Assert.AreSame(identity, us.UserInfo, "A completed operation must not consume a second callback.");
         }
 
         [UnityTest]

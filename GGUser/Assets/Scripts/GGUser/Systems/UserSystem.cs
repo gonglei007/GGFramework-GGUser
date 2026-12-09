@@ -8,6 +8,7 @@ using UnityEngine;
 //using LuaInterface;
 using GGFramework.Core;
 using GGFramework.GGUser.Hosting;
+using GGFramework.GGUser.Channels;
 using SimpleJson;
 
 namespace GGFramework.GGUser
@@ -124,6 +125,7 @@ namespace GGFramework.GGUser
         }
 
         private ISDK sdk = null;
+        private ChannelSdkSession nativeSession;
 
         public ISDK SDK
         {
@@ -164,9 +166,72 @@ namespace GGFramework.GGUser
             if (implementation == null) throw new ArgumentNullException(nameof(implementation));
             if (fsm.Current != States.None) throw new InvalidOperationException("Configure SDK before login.");
             if (ReferenceEquals(sdk, implementation)) return;
-            if (sdk is NativeSDK native) NativeLuaBridge.onNativeCallUnity -= native.HandleSDKCallback;
-            sdk = implementation;
+            AttachSDK(implementation);
         }
+
+        private void AttachSDK(ISDK implementation)
+        {
+            DetachNative();
+            sdk = implementation;
+            if (!(sdk is NativeSDK native)) return;
+            nativeSession = new ChannelSdkSession(native);
+            nativeSession.Changed += OnNativeSessionChanged;
+            native.LegacyPayment += OnNativePayment;
+            native.QuitRequested += OnNativeQuit;
+        }
+
+        private void DetachNative()
+        {
+            nativeSession?.Dispose();
+            nativeSession = null;
+        }
+
+        private void OnNativeSessionChanged(ChannelSdkEvent change)
+        {
+            switch (change.Kind)
+            {
+                case ChannelSdkEventKind.Initialized:
+                    CallSDKInitSuccess(change.Message);
+                    if (!readyLogin) ChangeState(States.SDKInited);
+                    break;
+                case ChannelSdkEventKind.InitializationFailed:
+                    CallSDKInitFailed(change.Message);
+                    break;
+                case ChannelSdkEventKind.LoginSucceeded:
+                    var identity = nativeSession.Identity;
+                    CallSDKLoginSuccess(new User(identity.UserId, identity.Credential, "", Channel));
+                    break;
+                case ChannelSdkEventKind.LoginFailed:
+                    CallSDKLoginFailed(change.Message);
+                    break;
+                case ChannelSdkEventKind.LogoutSucceeded:
+                    CallSDKLogoutSuccess(change.Message);
+                    break;
+                case ChannelSdkEventKind.LogoutFailed:
+                    Debug.LogWarning("登出失败:" + change.Message);
+                    break;
+            }
+        }
+
+        private void OnNativePayment(ChannelPaymentStatus status, string orderId)
+        {
+            switch (status)
+            {
+                case ChannelPaymentStatus.Succeeded: CallSDKPaySuccess(orderId); break;
+                case ChannelPaymentStatus.Canceled: CallSDKPayCancel(orderId); break;
+                default: CallSDKPayFailed(orderId); break;
+            }
+        }
+
+        private void OnNativeQuit(bool confirm)
+        {
+            if (!confirm) { Application.Quit(); return; }
+            UIAdaptor.ShowDialog("quit_dlg_title", "quit_dlg_desc", true, accepted =>
+            {
+                if (accepted) Application.Quit();
+            });
+        }
+
 
         private void Awake()
         {
@@ -189,13 +254,13 @@ namespace GGFramework.GGUser
                     TriggerEvent(state, eventItem.e, eventItem.v);
                 }
             };
-            sdk = SDKFactory.CreateSDK(SDKFactory.SDKTarget.NativeSDK);
+            AttachSDK(SDKFactory.CreateSDK(SDKFactory.SDKTarget.NativeSDK));
         }
 
         public new void OnDestroy()
         {
             fsm?.Dispose();
-            if(sdk is NativeSDK native)NativeLuaBridge.onNativeCallUnity-=native.HandleSDKCallback;
+            DetachNative();
             onEvent=null;
             base.OnDestroy();
         }
@@ -243,13 +308,17 @@ namespace GGFramework.GGUser
             }
         }
 
-        public bool HasLogined()
-        {
-            return fsm.Current == States.SDKLogined;
-        }
+        public bool HasChannelIdentity() => fsm.Current == States.SDKLogined;
+
+        public bool HasLogined() => HasChannelIdentity();
 
         public void SDKInit()
         {
+            if (nativeSession != null)
+            {
+                nativeSession.Initialize();
+                return;
+            }
             if (sdk != null)
             {
                 sdk.Init();
@@ -264,6 +333,11 @@ namespace GGFramework.GGUser
 
         public void SDKLogin()
         {
+            if (nativeSession != null)
+            {
+                nativeSession.Login();
+                return;
+            }
             if (sdk != null)
             {
                 sdk.Login();
@@ -276,6 +350,13 @@ namespace GGFramework.GGUser
 
         public void SDKLogout()
         {
+            if (nativeSession != null)
+            {
+                if (nativeSession.Logout()) return;
+                if (nativeSession.State == ChannelSdkState.Uninitialized || nativeSession.State == ChannelSdkState.Ready)
+                    sdk.Logout();
+                return;
+            }
             if (sdk != null)
             {
                 sdk.Logout();
@@ -326,7 +407,7 @@ namespace GGFramework.GGUser
             TriggerEvent(fsm.Current, Events.SDKInitSuccess, ret);
             if (readyLogin)
             {
-                UserSystem.Instance.ChangeState(UserSystem.States.SDKLogining);
+                ChangeState(States.SDKLogining);
                 //TriggerEvent(States.SDKIniting, Events.SDKInitSuccess, ret);
             }
         }
@@ -350,7 +431,7 @@ namespace GGFramework.GGUser
             Debug.Log("登录成功:" + ret.ToString());
             this.user = ret;
             SetEvent(States.SDKLogined, new Event(Events.SDKLoginSuccess, ret.uid));
-            UserSystem.Instance.ChangeState(UserSystem.States.SDKLogined);
+            ChangeState(States.SDKLogined);
             //TriggerEvent(States.SDKLogining, Events.SDKLoginSuccess, ret);
         }
 
@@ -367,7 +448,7 @@ namespace GGFramework.GGUser
             // 先广播登出事件，再回到已初始化状态。
             user = null;
             TriggerEvent(fsm.Current, Events.SDKLogoutSuccess, ret);
-            UserSystem.Instance.ChangeState(UserSystem.States.SDKInited);
+            ChangeState(States.SDKInited);
         }
 
         public void CallSDKPaySuccess(string ret)
