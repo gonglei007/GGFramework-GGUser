@@ -81,7 +81,7 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 - `NativeLuaBridge`：Unity（含 Lua）与 Android / iOS 原生代码的双向桥接
   - Android：`AndroidJavaClass` 静态调用原生 SDK 方法
   - iOS：`[DllImport("__Internal")]` 声明原生 C 接口
-- 平台接口：设备 UID 获取封装（`GetDeviceUID`，iOS 分支为 TODO）；`GetDeviceID` 目前为预留空实现
+- 平台接口：`GetDeviceID` 在 Android 真机优先获取 Android ID，缺失时回退到 Unity 的 `SystemInfo.deviceUniqueIdentifier`。`GetDeviceUID` 使用 Unity 的设备标识。iOS 上这两个接口都使用 IDFV。
 
 **可插拔解耦**
 
@@ -180,10 +180,10 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 | --- | -------- | -------- |
 | QQ群: | 242500383 | [![GLTOP游戏研发与技术1群](https://pub.idqqimg.com/wpa/images/group.png)](https://qm.qq.com/cgi-bin/qm/qr?k=fy4Z65nE-5Jd1ay8FkJpDc9iPJyW3d38&jump_from=webapi) |
 
-## TODO-List
+## 聚合平台待办
 
-* 一键对接说明 / 更多 Demo 场景（当前 `Demo.unity` 已以 uGUI 演示聚合平台全链路）
-* 聚合平台（已有客户端骨架）：补齐真实渠道适配器（`AppleStoreChannel` / `GooglePlayChannel` / `CustomChannel` / `Legacy`）及自建服务端网关。独立游戏服会话按上方指南接入。
+- 实现 Apple App Store、Google Play、自定义渠道及旧 `ISDK` 到聚合平台的适配器。
+- 实现生产服务端网关。当前 `GGGatewayClient` 提供客户端协议，完整工程示例使用模拟网关。[聚合平台设计](documents/aggregation-platform-design.md)
 
 ## 更多资料
 
@@ -191,6 +191,6 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 
 ## 自动化 Unity 回归与 CI
 
-本仓契约：[ci/unity-regression.json](ci/unity-regression.json)。EditMode 至少 71 项、PlayMode 至少 11 项；本地假渠道/网关与管理器生命周期，不是真实渠道、验单或持久化恢复验收。
+本仓契约：[ci/unity-regression.json](ci/unity-regression.json)。EditMode 至少 97 项、PlayMode 至少 14 项。测试使用本地模拟渠道和网关，覆盖渠道 SDK 与游戏服会话生命周期。
 
 共享执行器按 [Demo `6fba3a3`](https://github.com/gonglei007/GGFramework-Demo/tree/6fba3a32aae1951df8dd034dd15f36a36ab25895/tools/ci) 固定复用，保持本模块运行时依赖不变。[本地命令、一次性 Windows runner、触发规则、artifact 与边界](https://github.com/gonglei007/GGFramework-Demo/blob/6fba3a32aae1951df8dd034dd15f36a36ab25895/tools/ci/README.md)统一维护。分支 push 会排队真实 Unity job，PR 托管契约检查不能代替 Unity；没有 runner 时不会计为 Unity 通过。每轮结束后注销 runner，不安装服务、不上传 Unity 授权。
