@@ -2,7 +2,7 @@
 
 Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平台桥接、事件回调和聚合平台接口，并可在编辑器中使用模拟渠道。
 
-[![Unity 6000.3.13f1](https://img.shields.io/badge/Unity-6000.3.13f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUser/blob/main/GGUser/ProjectSettings/ProjectVersion.txt) [![Core dependency v0.2.0](https://img.shields.io/badge/Core_dependency-v0.2.0-2563eb)](https://github.com/gonglei007/GGFramework-Core/tree/v0.2.0) [![Branch main](https://img.shields.io/badge/Branch-main-64748b)](https://github.com/gonglei007/GGFramework-GGUser/tree/main)
+[![Unity 6000.7.0f1](https://img.shields.io/badge/Unity-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUser/blob/main/GGUser/ProjectSettings/ProjectVersion.txt) [![Core dependency v0.2.0](https://img.shields.io/badge/Core_dependency-v0.2.0-2563eb)](https://github.com/gonglei007/GGFramework-Core/tree/v0.2.0) [![Branch main](https://img.shields.io/badge/Branch-main-64748b)](https://github.com/gonglei007/GGFramework-GGUser/tree/main)
 
 ## 项目导航
 
@@ -42,7 +42,7 @@ git clone https://github.com/gonglei007/GGFramework-GGUser.git
 # 在 Unity Hub 中打开 GGFramework-GGUser/GGUser
 ```
 
-1. 用 Unity **6000.3.13f1** 打开 `GGUser` 工程并等待依赖解析。
+1. 用 Unity **6000.7.0f1** 打开 `GGUser` 工程并等待依赖解析。
 2. 打开 [Assets/Demo/Demo.unity](GGUser/Assets/Demo/Demo.unity) 并播放。场景中的[演示脚本](GGUser/Assets/Demo/Scripts/Demo.cs)会创建 uGUI 面板，使用 `SimulationChannel` 与模拟网关。
 3. 依次体验初始化、登录、支付、补单和恢复购买；模拟网关只生成本地结果。真实渠道的凭据、商品映射与服务端校验按[聚合平台设计](documents/aggregation-platform-design.md)配置。
 4. 接入传统 SDK 流程见[快速接入指南](documents/quickstart.md)；登录前可用 `UserSystem.Instance.ConfigureSDK(implementation)` 注入自定义 `ISDK`。初始化完成直接广播事件，登出清除 `UserInfo`。

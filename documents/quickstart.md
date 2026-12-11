@@ -4,7 +4,7 @@
 
 > 目标：从把代码复制进工程开始，到完成「SDK 初始化 → 登录 → 支付 → 事件订阅」的最少可运行链路。
 >
-> 在 **Unity 6000.3.13f1** 编辑器中按下文配置模拟 SDK，即可查看渠道登录和支付回调。需要真实游戏服认证时，转到 [GameServerSession 接入](game-server-session.md)，以会话状态 `SignedIn` 作为发起受保护请求的条件。
+> 在 **Unity 6000.7.0f1** 编辑器中按下文配置模拟 SDK，即可查看渠道登录和支付回调。需要真实游戏服认证时，转到 [GameServerSession 接入](game-server-session.md)，以会话状态 `SignedIn` 作为发起受保护请求的条件。
 
 ---
 
