@@ -5,6 +5,8 @@
 > 本文依据仓库真实源码编写，配套 draw.io 图表位于 [`documents/diagrams/`](./diagrams/)，其中 `.drawio` 为可编辑源文件，`.svg` 为渲染视图。
 >
 > 快速上手见 [quickstart.md](./quickstart.md)，完整 API 见 [manual.md](./manual.md)。
+>
+> 使用独立包时，可先看 [ChannelSdkSession 与 GameServerSession 架构](game-server-session.md#渠道-sdk-与游戏服认证边界)，再按同一指南接入 GGNetwork Transport。
 
 ---
 

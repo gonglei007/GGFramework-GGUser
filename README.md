@@ -54,7 +54,9 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 
 ### 架构示意
 
-先看 [渠道 SDK 与游戏服认证的关系图](documents/game-server-session.md#渠道-sdk-与游戏服认证边界)。下图保留完整工程的旧渠道架构。
+独立包通过 `ChannelSdkSession` 管理渠道事件、支付和退出，通过 `GameServerSession` 管理游戏服登录、Token 刷新、重登和登出。宿主负责把渠道登录结果中的票据传给游戏服会话。[独立包架构与接线图](documents/game-server-session.md#渠道-sdk-与游戏服认证边界) · [渠道 SDK 接入](GGUser/Packages/com.gonglei.ggframework.gguser.channels/README.md)
+
+下图展示完整工程的旧渠道架构。
 
 ![GGUser 旧渠道系统架构分层](documents/diagrams/architecture.svg)
 

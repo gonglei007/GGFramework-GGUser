@@ -8,15 +8,13 @@
 
 ```mermaid
 flowchart LR
-    Channel["ChannelSdkSession · 驱动 SDK 登录"]
-    Host["宿主 · 取得渠道票据并建立会话"]
-    Session["GameServerSession · 管理访问与刷新 Token"]
-    Adapter["GGNetwork 适配器 · RawHttpClient"]
-    Server["游戏服 · 校验票据、签发与轮换 Token"]
+    Host["客户端宿主"] -->|"初始化、登录和支付"| Channel["ChannelSdkSession<br/>渠道生命周期与事件"]
+    Channel --> Sdk["IChannelSdk<br/>渠道或模拟 SDK"]
     Channel -->|"渠道登录结果"| Host
-    Host -->|"提交渠道票据"| Session
-    Session -->|"认证与受保护请求"| Adapter
-    Adapter <-->|"HTTP 状态与响应"| Server
+    Host -->|"提交渠道票据"| Session["GameServerSession<br/>登录、刷新、重登和登出"]
+    Session -->|"认证与受保护请求"| Adapter["GGNetwork 认证适配器"]
+    Adapter --> Transport["GGNetwork Transport<br/>RawHttpClient"]
+    Transport <-->|"HTTP 请求与响应"| Server["游戏服<br/>校验票据、签发与轮换 Token"]
 ```
 
 宿主可以使用任意渠道适配器提供票据。渠道登录后的支付生命周期留在 `ChannelSdkSession`，受保护的游戏服请求由 `GameServerSession` 管理。
