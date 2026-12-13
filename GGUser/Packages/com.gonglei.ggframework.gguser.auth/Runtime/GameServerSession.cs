@@ -35,6 +35,8 @@ namespace GGFramework.GGUser.Auth
     /// <summary>Owns one game-server session. Credentials stay in memory for its lifetime.</summary>
     public sealed class GameServerSession : IDisposable
     {
+        private enum Operation { Login, Logout, Authorized }
+
         private sealed class Credentials
         {
             public string UserId;
@@ -89,12 +91,10 @@ namespace GGFramework.GGUser.Auth
 
             return RunAsync(async (token, epoch) =>
             {
-                lock (gate)
-                    if (credentials != null) throw new InvalidOperationException("Log out before starting a different login.");
                 Credentials next = ReadCredentials(await Post(loginUri, payload, null, token).ConfigureAwait(false));
                 SetCredentials(next, next == null ? GameServerSessionState.ReauthenticationRequired : GameServerSessionState.SignedIn, token, epoch);
                 return next != null;
-            }, cancellationToken);
+            }, cancellationToken, Operation.Login);
         }
 
         /// <summary>Send a protected POST. A 401 triggers one refresh and at most one retry.</summary>
@@ -115,14 +115,14 @@ namespace GGFramework.GGUser.Auth
                 response = await Post(target, json, next.Access, token).ConfigureAwait(false);
                 if (response.StatusCode == 401) ReplaceCredentials(next, null, token, epoch);
                 return response;
-            }, cancellationToken, parallel: true);
+            }, cancellationToken, Operation.Authorized);
         }
 
         /// <summary>Rotate the credentials explicitly, for example before resuming gameplay.</summary>
         public Task<bool> RefreshAsync(CancellationToken cancellationToken = default) =>
             RunAsync(async (token, epoch) =>
                 await Refresh(GetCredentials(token, epoch), token, epoch).ConfigureAwait(false) != null,
-                cancellationToken, parallel: true);
+                cancellationToken, Operation.Authorized);
 
         /// <summary>Clear the local session and cancel in-flight work immediately. True means the server confirmed revocation.</summary>
         public Task<bool> LogoutAsync(CancellationToken cancellationToken = default)
@@ -148,7 +148,7 @@ namespace GGFramework.GGUser.Auth
                 if (current == null) return false;
                 var response = await Post(logoutUri, RefreshPayload(current), null, token).ConfigureAwait(false);
                 return response.IsSuccess;
-            }, logout, epoch);
+            }, logout, epoch, Operation.Logout);
         }
 
         public void Dispose()
@@ -205,7 +205,7 @@ namespace GGFramework.GGUser.Auth
         }
 
         private Task<T> RunAsync<T>(Func<CancellationToken, long, Task<T>> run, CancellationToken cancellationToken,
-            bool parallel = false)
+            Operation operation)
         {
             CancellationTokenSource linked;
             long epoch;
@@ -215,18 +215,29 @@ namespace GGFramework.GGUser.Auth
                 linked = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellationToken);
                 epoch = revision;
             }
-            return RunAsync(run, linked, epoch, parallel);
+            return RunAsync(run, linked, epoch, operation);
         }
 
         private async Task<T> RunAsync<T>(Func<CancellationToken, long, Task<T>> run, CancellationTokenSource linked,
-            long epoch, bool parallel = false)
+            long epoch, Operation operation)
         {
             using (linked)
             {
+                bool parallel = operation == Operation.Authorized;
                 if (!parallel) await serial.WaitAsync(linked.Token).ConfigureAwait(false);
                 try
                 {
-                    lock (gate) CheckOperation(linked.Token, epoch);
+                    lock (gate)
+                    {
+                        CheckOperation(linked.Token, epoch);
+                        if (operation == Operation.Login)
+                        {
+                            if (credentials != null)
+                                throw new InvalidOperationException("Log out before starting a different login.");
+                            // Only token rotation shares a revision. Even the same player may start a new login.
+                            epoch = ++revision;
+                        }
+                    }
                     var result = await run(linked.Token, epoch).ConfigureAwait(false);
                     lock (gate) CheckOperation(linked.Token, epoch);
                     return result;

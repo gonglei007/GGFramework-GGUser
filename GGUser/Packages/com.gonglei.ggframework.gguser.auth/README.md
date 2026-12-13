@@ -10,4 +10,6 @@ Add an assembly reference to `GGFramework.GGUser.Auth` if your scripts use an as
 
 When concurrent protected requests receive 401 for the same access token, one refresh obtains a replacement. Each affected request retries at most once. A rejected refresh requires a fresh login. Logout immediately invalidates the old session, so a delayed refresh cannot sign the player back in.
 
+On `main`, a fresh login invalidates outstanding requests from the previous login, even for the same player. Handle `OperationCanceledException` by discarding the old result. A late 401 cannot retry with the next login's credentials. Use the package from a checkout containing this fix until a newer tag is available.
+
 For GGNetwork integration, install the [optional Raw HTTP adapter](https://github.com/gonglei007/GGFramework-GGUser/tree/auth-v0.1.0-preview.1/GGUser/Packages/com.gonglei.ggframework.gguser.auth.ggnetwork). Dispose the session with its owner. The host manages the transport's lifetime.

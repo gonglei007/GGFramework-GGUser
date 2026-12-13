@@ -92,6 +92,36 @@ namespace GGFramework.GGUser.Tests
             Assert.That(session.State, Is.EqualTo(GameServerSessionState.SignedOut));
         }
 
+        [TestCase("other", 401)]
+        [TestCase("player", 401)]
+        [TestCase("other", 200)]
+        [TestCase("player", 200)]
+        public async Task FreshLoginInvalidatesEarlierRequestsEvenForSamePlayer(string nextPlayer, int lateStatus)
+        {
+            var transport = new Transport();
+            using var session = Session(transport);
+            transport.Reply(200, Tokens("old", "first"));
+            await session.LoginAsync(Ticket());
+            var held = new TaskCompletionSource<GameServerHttpResponse>(TaskCreationOptions.RunContinuationsAsynchronously);
+            transport.Replies.Enqueue(() => held.Task);
+            var pending = session.PostAuthorizedAsync("/claim", "{}");
+            transport.Reply(401);
+            transport.Reply(401);
+            Assert.That((await session.PostAuthorizedAsync("/profile", "{}")).StatusCode, Is.EqualTo(401));
+            Assert.That(session.State, Is.EqualTo(GameServerSessionState.ReauthenticationRequired));
+
+            transport.Reply(200, Tokens("new", "second", nextPlayer));
+            Assert.That(await session.LoginAsync(Ticket()), Is.True);
+            transport.Reply(200);
+            held.SetResult(new GameServerHttpResponse(lateStatus, "{}"));
+            try { await pending; Assert.Fail("The previous login returned a business result."); }
+            catch (OperationCanceledException) { }
+            Assert.That(transport.Requests.FindAll(r => r.path == "/claim"), Has.Count.EqualTo(1));
+            Assert.That(session.UserId, Is.EqualTo(nextPlayer));
+            Assert.That((await session.PostAuthorizedAsync("/profile", "{}")).IsSuccess, Is.True);
+            Assert.That(transport.Requests[5].bearer, Is.EqualTo("new"));
+        }
+
         [Test]
         public async Task RejectedRetryDoesNotRefreshAgain()
         {

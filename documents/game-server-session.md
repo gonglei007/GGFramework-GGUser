@@ -119,6 +119,12 @@ API 不暴露 Token，不将 Token 写入磁盘。使用 HTTPS，HTTP 只用于�
 应用可根据 `LogoutAsync` 的返回值或传输异常提示用户。`Dispose` 取消本地工作并清理内存，
 需要服务器撤销时应先等待 `LogoutAsync`。
 
+## 重新登录时的请求隔离（main）
+
+每次开始新的登录都会使上一次登录的请求失效，同一玩家重新登录也一样。正常刷新沿用当前登录代次，仍可合并并发 401。旧请求迟到的 401 不会使用新会话重试，迟到的成功响应也不会交给新会话。调用方等待旧请求时应处理 `OperationCanceledException`，丢弃该结果，避免自动重发原操作。已经送达服务器的写入仍需由业务端保证幂等。
+
+此行为可从包含修复的 GGUser 检出安装 Auth 包验证。已发布的 `auth-v0.1.0-preview.1` 不包含该修复。
+
 ## 验证
 
 GGUser Edit Mode 的 `GameServerSessionTests` 覆盖刷新、拒绝后重新登录、重复 401、并发请求及晚到响应。[Play Mode 回环测试](../GGUser/Assets/Tests/PlayMode/GGNetworkGameServerTransportTests.cs) 使用真实 HTTP 请求，核对 401 被原样传回、重试切换 Bearer Token，以及登出请求送达。
