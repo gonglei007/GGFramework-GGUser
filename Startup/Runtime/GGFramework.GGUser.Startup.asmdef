@@ -1,0 +1,5 @@
+{
+  "name": "GGFramework.GGUser.Startup",
+  "references": ["GGFramework.GGClient.Startup", "GGFramework.GGUser.Auth"],
+  "noEngineReferences": true
+}

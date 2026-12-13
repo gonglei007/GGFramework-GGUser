@@ -19,6 +19,8 @@ flowchart LR
 
 宿主可以使用任意渠道适配器提供票据。渠道登录后的支付生命周期留在 `ChannelSdkSession`，受保护的游戏服请求由 `GameServerSession` 管理。
 
+通过 GGClient 编排联机启动时，可挂载 [ClientStartup 认证适配包](../Startup/README.md)，把当前尝试的会话交给大厅。单机宿主仍可只安装 ClientStartup 和 Core。
+
 ## 登录和 401 恢复流程
 
 ```mermaid

@@ -30,6 +30,7 @@ Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平
 | --- | --- | --- |
 | 渠道 SDK 登录、支付与回调 | [ChannelSdkSession UPM 接入](GGUser/Packages/com.gonglei.ggframework.gguser.channels/README.md) | 模拟 SDK 广播登录成功事件，随后可体验支付回调。 |
 | 游戏服认证、Token 刷新与登出 | [GameServerSession 接入](documents/game-server-session.md) · [本机回环体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/game-server-auth-showcase.md) | 渠道票据换取游戏服会话，`State` 进入 `SignedIn` 后可发起受保护请求。 |
+| 在联机启动中建立游戏服会话 | [ClientStartup 可选适配包](Startup/README.md) | 挂载认证阶段，通过启动交接把当前会话交给大厅。 |
 
 | 原生桥接与旧完整工程 | [UserSystem / ISDK 接入](documents/quickstart.md) | 使用旧模拟渠道观察初始化、登录和支付事件。 |
 
