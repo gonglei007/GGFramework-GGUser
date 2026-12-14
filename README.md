@@ -14,7 +14,7 @@ Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平
 
 本工程通过 UPM 固定使用 **Core v0.2.0**，状态机也来自 Core。界面与日志通过适配器注入，聚合平台网关由宿主提供传输实现，可组合 GGNetwork / GGUI 或自有实现。Demo 大厅使用 Channel SDK Lifecycle、Game Server Auth 和 GGNetwork 适配包，旧业务场景继续使用兼容源码。
 
-完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。
+完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。 [框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)
 
 ## 实例会话生命周期预览
 
