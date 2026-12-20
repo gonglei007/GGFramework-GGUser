@@ -1,8 +1,10 @@
-# GGUser (内测版)
+# GGUser
 
 Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平台桥接、事件回调和聚合平台接口，并可在编辑器中使用模拟渠道。
 
-[![Unity 6000.7.0f1](https://img.shields.io/badge/Unity-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUser/blob/main/GGUser/ProjectSettings/ProjectVersion.txt) [![Core dependency v0.2.0](https://img.shields.io/badge/Core_dependency-v0.2.0-2563eb)](https://github.com/gonglei007/GGFramework-Core/tree/v0.2.0) [![Branch main](https://img.shields.io/badge/Branch-main-64748b)](https://github.com/gonglei007/GGFramework-GGUser/tree/main)
+[![Unity 工程 6000.7.0f1](https://img.shields.io/badge/Unity_project-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUser/blob/main/GGUser/ProjectSettings/ProjectVersion.txt) [![Auth v0.1.0-preview.1](https://img.shields.io/badge/Auth-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGUser/tree/auth-v0.1.0-preview.1) [![Channels v0.1.0-preview.1](https://img.shields.io/badge/Channels-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGUser/tree/channels-v0.1.0-preview.1)
+
+**[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#gguser)**　Auth 与 GGNetwork 认证适配器共用预览标签，Channels 单独发布。GGClient 启动适配器按提交接入，Hosted Session 尚未独立发布。
 
 ## 项目导航
 
