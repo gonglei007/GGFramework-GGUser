@@ -2,9 +2,9 @@
 
 Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平台桥接、事件回调和聚合平台接口，并可在编辑器中使用模拟渠道。
 
-[![Unity 工程 6000.7.0f1](https://img.shields.io/badge/Unity_project-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUser/blob/main/GGUser/ProjectSettings/ProjectVersion.txt) [![Auth v0.1.0-preview.2](https://img.shields.io/badge/Auth-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGUser/tree/auth-v0.1.0-preview.2) [![Channels v0.1.0-preview.1](https://img.shields.io/badge/Channels-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGUser/tree/channels-v0.1.0-preview.1)
+[![Unity 工程 6000.7.0f1](https://img.shields.io/badge/Unity_project-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUser/blob/main/GGUser/ProjectSettings/ProjectVersion.txt) [![Auth v0.1.0-preview.2](https://img.shields.io/badge/Auth-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGUser/tree/auth-v0.1.0-preview.2) [![Channels v0.1.0-preview.2](https://img.shields.io/badge/Channels-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGUser/tree/channels-v0.1.0-preview.2)
 
-**[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#gguser)**　Auth 已更新至 preview.2。GGNetwork 认证适配器和 Channels 仍使用各自的 preview.1 版本。GGClient 启动适配器按提交接入，Hosted Session 尚未独立发布。
+**[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#gguser)**　Auth、认证传输、启动适配器、Channels 和 Session 均为 preview.2。渠道与业务宿主共用同一个 [Hosting 程序集](GGUser/Packages/com.gonglei.ggframework.gguser.session/README.md)。
 
 ## 项目导航
 
@@ -14,17 +14,17 @@ Unity 用户、登录与支付 SDK 管理框架，提供渠道适配、原生平
 
 ## 模块关系
 
-本工程通过 UPM 固定使用 **Core v0.2.0**，状态机也来自 Core。界面与日志通过适配器注入，聚合平台网关由宿主提供传输实现，可组合 GGNetwork / GGUI 或自有实现。Demo 大厅使用 Channel SDK Lifecycle、Game Server Auth 和 GGNetwork 适配包，旧业务场景继续使用兼容源码。
+本工程通过 UPM 固定使用 **Core v0.4.0-preview.3**，状态机也来自 Core。界面与日志通过适配器注入，聚合平台网关由宿主提供传输实现，可组合 GGNetwork / GGUI 或自有实现。Demo 大厅使用 Channel SDK Lifecycle、Game Server Auth 和 GGNetwork 适配包，旧业务场景继续使用兼容源码。
 
 完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。 [框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)
 
 ## 实例会话生命周期预览
 
-渠道 SDK 可以通过 **GGUser Channel SDK Lifecycle 0.1.0-preview.1** 独立接入。宿主提供渠道适配器，以会话实例管理初始化、登录、登出和支付事件。 [安装与接入说明](GGUser/Packages/com.gonglei.ggframework.gguser.channels/README.md)
+渠道 SDK 可以通过 **GGUser Channel SDK Lifecycle 0.1.0-preview.2** 独立接入。宿主提供渠道适配器，以会话实例管理初始化、登录、登出和支付事件。 [安装与接入说明](GGUser/Packages/com.gonglei.ggframework.gguser.channels/README.md)
 
-宿主需要保留自身账号契约时，可使用 [Hosting 会话生命周期](Packaging/README-session.md)。`SessionLifecycle<TState>` 与 `SessionOperation` 管理状态、操作归属、取消及释放，旧 `UserSystem`／`UserManager` 也共用该状态生命周期。完成操作不等于服务器身份已验证，框架不自动开放存档权限。
+宿主需要保留自身账号契约时，可使用 [Hosting 会话生命周期](GGUser/Packages/com.gonglei.ggframework.gguser.session/README.md)。`SessionLifecycle<TState>` 与 `SessionOperation` 管理状态、操作归属、取消及释放，旧 `UserSystem`／`UserManager` 也共用该状态生命周期。完成操作不等于服务器身份已验证，框架不自动开放存档权限。
 
-[独立导出](Packaging/export-session.mjs)只包含托管生命周期；默认模拟渠道、原生桥接和支付不随包导入。该未发布预览包依赖 Core 0.4.0-preview.1，原完整工程仍保持 Core 0.2.0；应分别固定归档和验证宿主／平台。
+[独立导出](Packaging/export-session.mjs)只包含托管生命周期；默认模拟渠道、原生桥接和支付不随包导入。Session 依赖 Core 0.4.0-preview.3，Channels 依赖 Session。两包同步升级，禁止将旧 Channels 与新 Session 混装。
 
 ## 快速开始
 
@@ -133,7 +133,7 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 
 ## 依赖
 
-* **GGFramework.Core** — `Singleton` / `CoroutineUtil` / `StateMachine<TState>` 等基础类的单一源，经 UPM git URL 引用（`#v0.2.0`）；工程内原本地 `Singleton.cs` / `CoroutineUtil.cs` 副本及借用的 MonsterLove 状态机已删除
+* **GGFramework.Core** — `Singleton` / `CoroutineUtil` / `StateMachine<TState>` 等基础类的单一源，经 UPM git URL 引用（`#v0.4.0-preview.3`）；工程内原本地 `Singleton.cs` / `CoroutineUtil.cs` 副本及借用的 MonsterLove 状态机已删除
 * **SimpleJson** — 轻量 JSON 序列化库（位于 `Assets/LocalPackages`）
 * **Unity Test Framework** — `com.unity.test-framework`（单元测试，见下方「测试」）
 

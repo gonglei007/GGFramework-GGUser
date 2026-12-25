@@ -4,9 +4,9 @@ Add these entries to `Packages/manifest.json` under `dependencies`. Unity resolv
 
 ```json
 {
-  "com.gonglei.ggframework.ggnetwork.transport": "https://github.com/gonglei007/GGFramework-GGNetwork.git?path=/Transport#6cffb548ece7068e66fe8e3b187971e7eed7c65c",
-  "com.gonglei.ggframework.gguser.auth": "https://github.com/gonglei007/GGFramework-GGUser.git?path=/GGUser/Packages/com.gonglei.ggframework.gguser.auth#auth-v0.1.0-preview.1",
-  "com.gonglei.ggframework.gguser.auth.ggnetwork": "https://github.com/gonglei007/GGFramework-GGUser.git?path=/GGUser/Packages/com.gonglei.ggframework.gguser.auth.ggnetwork#auth-v0.1.0-preview.1"
+  "com.gonglei.ggframework.ggnetwork.transport": "https://github.com/gonglei007/GGFramework-GGNetwork.git?path=/Transport#transport-v0.1.0-preview.6",
+  "com.gonglei.ggframework.gguser.auth": "https://github.com/gonglei007/GGFramework-GGUser.git?path=/GGUser/Packages/com.gonglei.ggframework.gguser.auth#auth-v0.1.0-preview.2",
+  "com.gonglei.ggframework.gguser.auth.ggnetwork": "https://github.com/gonglei007/GGFramework-GGUser.git?path=/GGUser/Packages/com.gonglei.ggframework.gguser.auth.ggnetwork#auth-ggnetwork-v0.1.0-preview.2"
 }
 ```
 

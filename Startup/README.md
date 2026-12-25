@@ -14,7 +14,7 @@ flowchart LR
 
 ## 安装与挂载
 
-先按 [ClientStartup 指南](https://github.com/gonglei007/GGFramework-GGClient/tree/7c3f47e9ca44938930c9030b869ed7c4409cc77c/ClientStartup)安装 Core 和 ClientStartup `0.1.0-preview.2`，再安装 [Game Server Auth `0.1.0-preview.1`](../GGUser/Packages/com.gonglei.ggframework.gguser.auth/README.md)。当前适配包从本次 GGUser 检出的 `Startup/package.json` 安装。使用 GGNetwork 时，另选 [GGNetwork 认证传输](../GGUser/Packages/com.gonglei.ggframework.gguser.auth.ggnetwork/README.md)。
+先按 [ClientStartup 指南](https://github.com/gonglei007/GGFramework-GGClient/tree/7c3f47e9ca44938930c9030b869ed7c4409cc77c/ClientStartup)安装 Core 和 ClientStartup `0.1.0-preview.2`，再安装 [Game Server Auth `0.1.0-preview.2`](../GGUser/Packages/com.gonglei.ggframework.gguser.auth/README.md)。使用 `https://github.com/gonglei007/GGFramework-GGUser.git?path=/Startup#startup-v0.1.0-preview.2` 安装本适配包。使用 GGNetwork 时，另选 [GGNetwork 认证传输](../GGUser/Packages/com.gonglei.ggframework.gguser.auth.ggnetwork/README.md)。
 
 宿主显式选择是否把认证阶段加入启动流程。在 Unity 主线程调用下面的 API。
 

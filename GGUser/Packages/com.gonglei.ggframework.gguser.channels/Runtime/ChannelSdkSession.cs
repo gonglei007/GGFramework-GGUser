@@ -1,6 +1,10 @@
 using System;
 using GGFramework.GGUser.Hosting;
 
+// Existing compiled consumers can still resolve the types from their former assembly.
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(SessionLifecycle<>))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(SessionOperation))]
+
 namespace GGFramework.GGUser.Channels
 {
     /// <summary>Owns one SDK instance and its asynchronous operations.</summary>

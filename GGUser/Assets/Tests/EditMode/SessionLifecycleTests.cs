@@ -8,6 +8,18 @@ namespace GGFramework.GGUser.Tests
 {
     public class SessionLifecycleTests
     {
+        [Test]
+        public void HostingHasOneOwnerAndNoChannelDependency()
+        {
+            var hosting = typeof(SessionOperation).Assembly;
+            var channels = typeof(GGFramework.GGUser.Channels.ChannelSdkSession).Assembly;
+            Assert.AreEqual("GGFramework.GGUser.Hosting", hosting.GetName().Name);
+            Assert.AreSame(hosting, typeof(SessionLifecycle<Phase>).Assembly);
+            Assert.IsTrue(Array.Exists(channels.GetReferencedAssemblies(), a => a.Name == hosting.GetName().Name));
+            Assert.IsFalse(Array.Exists(hosting.GetReferencedAssemblies(), a => a.Name == channels.GetName().Name));
+            Assert.IsFalse(Array.Exists(channels.GetTypes(), t => t.Namespace == "GGFramework.GGUser.Hosting"));
+        }
+
         enum Phase {None,Checking,Ready}
         [Test] public void Transitions_KeepCoreOrderAndSuppressSameState()
         {

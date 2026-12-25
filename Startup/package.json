@@ -1,11 +1,11 @@
 {
   "name": "com.gonglei.ggframework.gguser.startup",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0-preview.2",
   "displayName": "GGUser ClientStartup Adapter",
   "description": "Optional game-server login stage and session handoff for GGClient ClientStartup.",
   "unity": "6000.7",
   "dependencies": {
     "com.gonglei.ggframework.ggclient.startup": "0.1.0-preview.2",
-    "com.gonglei.ggframework.gguser.auth": "0.1.0-preview.1"
+    "com.gonglei.ggframework.gguser.auth": "0.1.0-preview.2"
   }
 }

@@ -27,7 +27,7 @@ GGUser/Assets/Scripts/GGUser/
 └── Adaptors/      # UIAdaptor.cs / LogAdaptor.cs
 ```
 
-> `Singleton<T>`（所有单例的基类）、`CoroutineUtil`（状态机延时切状态所依赖的协程工具）与 `StateMachine<TState>`（登录 / 支付流程状态机）已收敛到 **GGFramework.Core** 单一源，工程内不再有本地副本；请在 `Packages/manifest.json` 添加：`"com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.2.0"`。
+> `Singleton<T>`（所有单例的基类）、`CoroutineUtil`（状态机延时切状态所依赖的协程工具）与 `StateMachine<TState>`（登录 / 支付流程状态机）已收敛到 **GGFramework.Core** 单一源，工程内不再有本地副本；请在 `Packages/manifest.json` 添加：`"com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3"`。
 
 ## 2. 引入依赖库（必需）
 
@@ -35,7 +35,7 @@ GGUser/Assets/Scripts/GGUser/
 
 | 依赖 | 用途 | 引用处 |
 | ---- | ---- | ---- |
-| **GGFramework.Core** | 基础类单一源（`Singleton` / `CoroutineUtil` / `StateMachine<TState>`），UPM git URL 引用 `#v0.2.0` | 所有单例 / 状态机（`UserSystem.cs` / `UserManager.cs`）/ 状态机延时 |
+| **GGFramework.Core** | 基础类单一源（`Singleton` / `CoroutineUtil` / `StateMachine<TState>`），UPM git URL 引用 `#v0.4.0-preview.3` | 所有单例 / 状态机（`UserSystem.cs` / `UserManager.cs`）/ 状态机延时 |
 | **SimpleJson** | 轻量 JSON 序列化（`using SimpleJson;`） | `UserSystem.cs` / `Order.cs` / 各 SDK |
 
 两个库缺一不可，否则框架代码无法编译。别忘了它们的 `.cs` 需要能进入编译（放在 `Assets` 下即可）。

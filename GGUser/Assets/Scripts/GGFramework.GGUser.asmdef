@@ -5,6 +5,7 @@
         "GGFramework.Core.Runtime",
         "GGFramework.GGUser.Auth",
         "GGFramework.GGUser.Channels",
+        "GGFramework.GGUser.Hosting",
         "SimpleJson",
         "UnityEngine.UI"
     ],

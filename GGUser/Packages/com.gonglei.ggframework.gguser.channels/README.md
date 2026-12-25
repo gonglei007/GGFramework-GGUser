@@ -1,12 +1,14 @@
 # GGUser Channel SDK Lifecycle
 
-在 Unity 6000.3 的 Package Manager 选择 **Install package from git URL**，输入以下地址。
+在 Unity 6000.3 的 Package Manager 选择 **Install package from git URL**，按顺序安装以下三个包。
 
 ```text
-https://github.com/gonglei007/GGFramework-GGUser.git?path=/GGUser/Packages/com.gonglei.ggframework.gguser.channels#channels-v0.1.0-preview.1
+https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3
+https://github.com/gonglei007/GGFramework-GGUser.git?path=/GGUser/Packages/com.gonglei.ggframework.gguser.session#session-v0.1.0-preview.2
+https://github.com/gonglei007/GGFramework-GGUser.git?path=/GGUser/Packages/com.gonglei.ggframework.gguser.channels#channels-v0.1.0-preview.2
 ```
 
-宿主需要安装 Core 0.2.0 或验证过的兼容版本。自定义程序集引用 `GGFramework.GGUser.Channels`。
+从 preview.1 升级时请在同一次 manifest 修改中加入 Session 并升级 Channels，避免两份 Hosting 类型。直接使用 SessionLifecycle 的程序集还须引用 GGFramework.GGUser.Hosting。自定义程序集引用 `GGFramework.GGUser.Channels`。
 
 ```csharp
 using GGFramework.GGUser.Channels;

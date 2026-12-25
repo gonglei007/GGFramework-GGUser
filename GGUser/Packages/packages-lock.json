@@ -1,20 +1,20 @@
 {
   "dependencies": {
     "com.gonglei.ggframework.core": {
-      "version": "https://github.com/gonglei007/GGFramework-Core.git#v0.2.0",
+      "version": "https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "439f5fae6a00dad4f2e8d765a0c5a22ab4a36cd7"
+      "hash": "7bb636fafc54521676da4e7ac08a7d98e4ad9876"
     },
     "com.gonglei.ggframework.ggnetwork.transport": {
-      "version": "https://github.com/gonglei007/GGFramework-GGNetwork.git?path=/Transport#6cffb548ece7068e66fe8e3b187971e7eed7c65c",
+      "version": "https://github.com/gonglei007/GGFramework-GGNetwork.git?path=/Transport#transport-v0.1.0-preview.6",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.modules.unitywebrequest": "1.0.0"
       },
-      "hash": "6cffb548ece7068e66fe8e3b187971e7eed7c65c"
+      "hash": "87067bb990c117f3ac656421df4d5353e82c03c8"
     },
     "com.gonglei.ggframework.gguser.auth": {
       "version": "file:com.gonglei.ggframework.gguser.auth",
@@ -29,8 +29,8 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.gonglei.ggframework.gguser.auth": "0.1.0-preview.1",
-        "com.gonglei.ggframework.ggnetwork.transport": "0.1.0-preview.3"
+        "com.gonglei.ggframework.gguser.auth": "0.1.0-preview.2",
+        "com.gonglei.ggframework.ggnetwork.transport": "0.1.0-preview.6"
       }
     },
     "com.gonglei.ggframework.gguser.channels": {
@@ -38,7 +38,15 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.gonglei.ggframework.core": "0.2.0"
+        "com.gonglei.ggframework.gguser.session": "0.1.0-preview.2"
+      }
+    },
+    "com.gonglei.ggframework.gguser.session": {
+      "version": "file:com.gonglei.ggframework.gguser.session",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.gonglei.ggframework.core": "0.4.0-preview.3"
       }
     },
     "com.unity.2d.animation": {
@@ -219,76 +227,6 @@
       "depth": 2,
       "source": "builtin",
       "dependencies": {}
-    },
-    "com.unity.nuget.mono-cecil": {
-      "version": "1.11.6",
-      "depth": 3,
-      "source": "registry",
-      "dependencies": {},
-      "url": "https://packages.unity.com"
-    },
-    "com.unity.nuget.newtonsoft-json": {
-      "version": "3.2.2",
-      "depth": 1,
-      "source": "registry",
-      "dependencies": {},
-      "url": "https://packages.unity.com"
-    },
-    "com.unity.test-framework": {
-      "version": "1.9.0",
-      "depth": 0,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.ext.nunit": "2.1.0",
-        "com.unity.modules.jsonserialize": "1.0.0"
-      }
-    },
-    "com.unity.test-framework.performance": {
-      "version": "6.7.0",
-      "depth": 3,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.test-framework": "1.1.33",
-        "com.unity.modules.jsonserialize": "1.0.0"
-      }
-    },
-    "com.unity.textmeshpro": {
-      "version": "5.0.0",
-      "depth": 0,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.ugui": "2.0.0"
-      }
-    },
-    "com.unity.timeline": {
-      "version": "6.7.0",
-      "depth": 0,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.modules.director": "1.0.0",
-        "com.unity.modules.animation": "1.0.0",
-        "com.unity.modules.audio": "1.0.0",
-        "com.unity.modules.particlesystem": "1.0.0"
-      }
-    },
-    "com.unity.ugui": {
-      "version": "2.7.0",
-      "depth": 0,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.modules.ui": "1.0.0",
-        "com.unity.modules.imgui": "1.0.0"
-      }
-    },
-    "com.unity.visualscripting": {
-      "version": "1.9.13",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.unity.ugui": "2.0.0",
-        "com.unity.modules.jsonserialize": "1.0.0"
-      },
-      "url": "https://packages.unity.com"
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
@@ -548,6 +486,76 @@
         "com.unity.modules.jsonserialize": "1.0.0",
         "com.unity.modules.subsystems": "1.0.0"
       }
+    },
+    "com.unity.nuget.mono-cecil": {
+      "version": "1.11.6",
+      "depth": 3,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.nuget.newtonsoft-json": {
+      "version": "3.2.2",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.test-framework": {
+      "version": "1.9.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.ext.nunit": "2.1.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    },
+    "com.unity.test-framework.performance": {
+      "version": "6.7.0",
+      "depth": 3,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.test-framework": "1.1.33",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    },
+    "com.unity.textmeshpro": {
+      "version": "5.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.ugui": "2.0.0"
+      }
+    },
+    "com.unity.timeline": {
+      "version": "6.7.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.director": "1.0.0",
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.particlesystem": "1.0.0"
+      }
+    },
+    "com.unity.ugui": {
+      "version": "2.7.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.ui": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0"
+      }
+    },
+    "com.unity.visualscripting": {
+      "version": "1.9.13",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.ugui": "2.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      },
+      "url": "https://packages.unity.com"
     }
   }
 }
