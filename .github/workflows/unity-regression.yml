@@ -31,6 +31,7 @@ jobs:
           persist-credentials: false
       - name: Validate contract and evidence gate
         run: |
+          python3 Packaging/verify-session.py --check-only
           python3 .ci-tools/tools/ci/verify_results.py --contract ci/unity-regression.json
           python3 -m unittest discover -s .ci-tools/tools/ci -p 'test_*.py' -v
       - name: Parse PowerShell entry points
