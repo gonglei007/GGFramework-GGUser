@@ -78,21 +78,7 @@ public class ZhiShangSDK: ISDK
                 break;
             case "GameQuitDlg":
                 {
-                    UserSystem.Instance.UIAdaptor.ShowDialog("quit_dlg_title",
-                        "quit_dlg_desc",
-                        true,
-                        (ret) => {
-                            //(int)(UIDialog.Option.Yes | UIDialog.Option.No),
-                            //(UIDialog.Option option) => {
-                            //    if (option == UIDialog.Option.Yes)
-                            //    {
-                            //        Application.Quit();
-                            //    }
-                            if (ret)
-                            {
-                                Application.Quit();
-                            }
-                        });
+                    UserSystem.Instance.ConfirmQuit();
                 }
                 break;
             default:

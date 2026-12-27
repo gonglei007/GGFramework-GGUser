@@ -16,14 +16,17 @@ namespace GGFramework.GGUser.Tests
             Assert.DoesNotThrow(() => ui.ShowDialog("title", "msg", true, null));
         }
 
-        [Test]
-        public void ShowDialog_NoOnDialog_WithCallback_InvokesWithTrue()
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void ShowDialog_NoHost_OnlyAcknowledgesNotices(bool confirm, bool expected)
         {
-            UIAdaptor ui = new UIAdaptor();
-            bool? result = null;
-            ui.ShowDialog("title", "msg", true, b => result = b);
-            Assert.IsNotNull(result);
-            Assert.IsTrue(result.Value);
+            int calls = 0;
+            new UIAdaptor().ShowDialog("title", "msg", confirm, result =>
+            {
+                calls++;
+                Assert.AreEqual(expected, result);
+            });
+            Assert.AreEqual(1, calls);
         }
 
         [Test]

@@ -32,8 +32,8 @@ namespace GGFramework.GGUser {
             }
             else if (callback != null)
             {
-                // 未注入 UI 实现时默认“确认”，避免调用方未传 callback 时抛 NullReferenceException（P0 修复）。
-                callback(true);
+                // A missing host can acknowledge a notice, but cannot consent to an action.
+                callback(!confirm);
             }
         }
 

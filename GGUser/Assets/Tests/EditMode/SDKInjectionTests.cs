@@ -41,6 +41,53 @@ namespace GGFramework.GGUser.Tests
             SingletonLifetime.IsQuitting = false;
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void QuitDialog_RequiresOneExplicitDecision(bool legacy)
+        {
+            int exits = 0;
+            typeof(UserSystem).GetField("quitApplication",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(owner, (Action)(() => exits++));
+            var native = (NativeSDK)owner.SDK;
+            var channel = legacy ? new ZhiShangSDK() : null;
+            void Request()
+            {
+                if (legacy) channel.HandleSDKCallback("GameQuitDlg", "{}");
+                else native.HandleSDKCallback("QuitGame", "{}");
+            }
+            try
+            {
+                Request();
+                Assert.AreEqual(0, exits, "Missing UI must not exit");
+                Action<bool> decide = null;
+                owner.UIAdaptor.onDialog = (title, text, confirm, answer) =>
+                {
+                    Assert.IsTrue(confirm);
+                    Assert.AreEqual("quit_dlg_title", title);
+                    Assert.AreEqual("quit_dlg_desc", text);
+                    decide = answer;
+                };
+                Request();
+                Assert.AreEqual(0, exits);
+                decide(false);
+                decide(true);
+                Assert.AreEqual(0, exits, "Cancel is final");
+                Request();
+                decide(true);
+                decide(true);
+                Assert.AreEqual(1, exits);
+                Request();
+                owner.ConfigureSDK(new FakeSDK(owner));
+                decide(true);
+                Assert.AreEqual(1, exits, "Ignore a stale SDK's confirmation");
+            }
+            finally
+            {
+                if (channel != null) NativeLuaBridge.onNativeCallUnity -= channel.HandleSDKCallback;
+            }
+        }
+
         [Test]
         public void ConfigureSDK_ReplacesFactoryDefault_AndRejectsNull()
         {

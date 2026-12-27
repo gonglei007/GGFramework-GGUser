@@ -467,7 +467,7 @@ UserSystem.Instance.onEvent += (UserSystem.States state, UserSystem.Events e, ob
 | 方法 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `GetText(string text)` | 文本 / key | `string` | 若设置了 `onGetText` 则本地化，否则原样返回 |
-| `ShowDialog(string title, string message, bool confirm, Action<bool> callback)` | — | `void` | 弹窗；未设置 `onDialog` 时直接 `callback(true)` |
+| `ShowDialog(string title, string message, bool confirm, Action<bool> callback)` | — | `void` | 未设置 `onDialog` 时，确认请求返回 false，普通通知返回 true。允许空回调 |
 | `ShowWaiting(bool waiting)` | 是否显示等待 | `void` | 开关等待遮罩 |
 
 示例注入：
@@ -475,9 +475,8 @@ UserSystem.Instance.onEvent += (UserSystem.States state, UserSystem.Events e, ob
 ```csharp
 UserSystem.Instance.UIAdaptor.onDialog = (title, msg, confirm, cb) =>
 {
-    // 对接你自己的弹窗系统（示例输出到控制台）
-    Debug.Log($"[Dialog] {title}: {msg}");
-    cb?.Invoke(true);
+    // 接入宿主弹窗。只有用户明确同意才返回 true，取消或关闭返回 false。
+    hostDialogs.Show(title, msg, confirm, accepted => cb?.Invoke(accepted));
 };
 UserSystem.Instance.UIAdaptor.onWaiting = (show) =>
 {

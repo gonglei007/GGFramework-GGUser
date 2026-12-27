@@ -226,9 +226,20 @@ namespace GGFramework.GGUser
         private void OnNativeQuit(bool confirm)
         {
             if (!confirm) { Application.Quit(); return; }
+            ConfirmQuit();
+        }
+
+        private Action quitApplication = Application.Quit;
+
+        internal void ConfirmQuit()
+        {
+            var source = sdk;
+            bool decided = false;
             UIAdaptor.ShowDialog("quit_dlg_title", "quit_dlg_desc", true, accepted =>
             {
-                if (accepted) Application.Quit();
+                if (decided) return;
+                decided = true;
+                if (accepted && this && ReferenceEquals(source, sdk)) quitApplication();
             });
         }
 

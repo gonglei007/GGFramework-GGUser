@@ -66,7 +66,7 @@ GGUser 是一个面向游戏客户端的**用户系统与 SDK 接入管理框架
 > 图表以 **draw.io** 维护，源文件见 [`documents/diagrams/architecture.drawio`](documents/diagrams/architecture.drawio)。
 > 登录 / 支付时序图与状态机图见 **[技术设计文档](documents/technical-design.md)**。
 
-> **依赖倒置**：`UIAdaptor` / `LogAdaptor` 通过委托将界面、上报能力交给宿主注入，GGUser 本身不绑定任何具体 UI / 网络框架。
+> **依赖倒置**：`UIAdaptor` / `LogAdaptor` 通过委托将界面、上报能力交给宿主注入，GGUser 本身不绑定任何具体 UI / 网络框架。旧宿主升级时请检查 [onDialog](documents/manual.md#111-uiadaptor)。未注入时，确认请求改为拒绝，普通通知仍完成。QuitGame 和 GameQuitDlg 均需用户明确同意才退出。主动登出成功的原流程不变。
 
 ## 功能与特性
 
